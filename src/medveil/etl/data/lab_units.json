@@ -1,0 +1,231 @@
+{
+  "ucum_aliases": {
+    "%": "%",
+    "%{hba1c}": "%",
+    "percent": "%",
+    "pct": "%",
+    "[iu]/l": "U/L",
+    "iu/l": "U/L",
+    "u/l": "U/L",
+    "k/ul": "10*3/uL",
+    "10^3/ul": "10*3/uL",
+    "10*3/ul": "10*3/uL",
+    "10*9/l": "10*3/uL",
+    "10^6/ul": "10*6/uL",
+    "10*6/ul": "10*6/uL",
+    "10*12/l": "10*6/uL",
+    "mg/dl": "mg/dL",
+    "g/dl": "g/dL",
+    "g/l": "g/L",
+    "mg/l": "mg/L",
+    "ng/dl": "ng/dL",
+    "ng/ml": "ng/mL",
+    "ug/dl": "ug/dL",
+    "ug/l": "ug/L",
+    "pg/ml": "pg/mL",
+    "mmol/l": "mmol/L",
+    "umol/l": "umol/L",
+    "meq/l": "mEq/L",
+    "mmol/mol": "mmol/mol",
+    "m[iu]/l": "m[IU]/L",
+    "miu/l": "m[IU]/L",
+    "ku/l": "kU/L",
+    "mm[hg]": "mm[Hg]",
+    "mmhg": "mm[Hg]",
+    "mm hg": "mm[Hg]",
+    "cel": "Cel",
+    "degc": "Cel",
+    "°c": "Cel",
+    "c": "Cel",
+    "degf": "degF",
+    "[degf]": "degF",
+    "°f": "degF",
+    "f": "degF",
+    "kg": "kg",
+    "lb": "[lb_av]",
+    "lbs": "[lb_av]",
+    "[lb_av]": "[lb_av]",
+    "cm": "cm",
+    "m": "m",
+    "in": "[in_i]",
+    "[in_i]": "[in_i]",
+    "mm": "mm",
+    "kg/m2": "kg/m2",
+    "ml/min": "mL/min",
+    "ml/min/{1.73_m2}": "mL/min/{1.73_m2}",
+    "ml/min/1.73m2": "mL/min/{1.73_m2}",
+    "mg/g": "mg/g",
+    "fl": "fL",
+    "pg": "pg",
+    "ph": "pH",
+    "/min": "/min",
+    "a": "a",
+    "{score}": "{score}",
+    "{nominal}": "{nominal}",
+    "{count}": "{count}",
+    "{t-score}": "{T-score}",
+    "{#}": "{#}",
+    "units": "units",
+    "ratio": "ratio",
+    "kpa": "kPa",
+    "bpm": "/min"
+  },
+  "loinc_canonical_units": {
+    "4548-4": "%",
+    "17856-6": "%",
+    "59261-8": "%",
+    "33914-3": "mL/min/{1.73_m2}",
+    "62238-1": "mL/min/{1.73_m2}",
+    "10834-0": "g/L",
+    "6768-6": "U/L",
+    "1742-6": "U/L",
+    "1920-8": "U/L",
+    "2339-0": "mg/dL",
+    "2345-7": "mg/dL",
+    "1558-6": "mg/dL",
+    "2093-3": "mg/dL",
+    "2085-9": "mg/dL",
+    "18262-6": "mg/dL",
+    "2089-1": "mg/dL",
+    "13457-7": "mg/dL",
+    "2571-8": "mg/dL",
+    "38483-4": "mg/dL",
+    "2160-0": "mg/dL",
+    "6299-2": "mg/dL",
+    "3094-0": "mg/dL",
+    "49765-1": "mg/dL",
+    "17861-6": "mg/dL",
+    "1975-2": "mg/dL",
+    "718-7": "g/dL",
+    "8310-5": "Cel",
+    "8302-2": "cm",
+    "29463-7": "kg",
+    "8480-6": "mm[Hg]",
+    "8462-4": "mm[Hg]"
+  },
+  "loinc_conversions": {
+    "4548-4": {
+      "mmol/mol->%": {"scale": 0.09148, "offset": 2.152, "rule": "ifcc_to_ngsp_hba1c"}
+    },
+    "17856-6": {
+      "mmol/mol->%": {"scale": 0.09148, "offset": 2.152, "rule": "ifcc_to_ngsp_hba1c"}
+    },
+    "59261-8": {
+      "mmol/mol->%": {"scale": 0.09148, "offset": 2.152, "rule": "ifcc_to_ngsp_hba1c"}
+    },
+    "33914-3": {
+      "mL/min->mL/min/{1.73_m2}": {"scale": 1.0, "offset": 0.0, "rule": "egfr_bsa_alias"}
+    },
+    "2339-0": {
+      "mmol/L->mg/dL": {"scale": 18.0182, "offset": 0.0, "rule": "glucose_molar_to_mass"}
+    },
+    "2345-7": {
+      "mmol/L->mg/dL": {"scale": 18.0182, "offset": 0.0, "rule": "glucose_molar_to_mass"}
+    },
+    "1558-6": {
+      "mmol/L->mg/dL": {"scale": 18.0182, "offset": 0.0, "rule": "glucose_molar_to_mass"}
+    },
+    "2093-3": {
+      "mmol/L->mg/dL": {"scale": 38.67, "offset": 0.0, "rule": "cholesterol_molar_to_mass"}
+    },
+    "2085-9": {
+      "mmol/L->mg/dL": {"scale": 38.67, "offset": 0.0, "rule": "cholesterol_molar_to_mass"}
+    },
+    "18262-6": {
+      "mmol/L->mg/dL": {"scale": 38.67, "offset": 0.0, "rule": "cholesterol_molar_to_mass"}
+    },
+    "2089-1": {
+      "mmol/L->mg/dL": {"scale": 38.67, "offset": 0.0, "rule": "cholesterol_molar_to_mass"}
+    },
+    "13457-7": {
+      "mmol/L->mg/dL": {"scale": 38.67, "offset": 0.0, "rule": "cholesterol_molar_to_mass"}
+    },
+    "2571-8": {
+      "mmol/L->mg/dL": {"scale": 88.57, "offset": 0.0, "rule": "triglyceride_molar_to_mass"}
+    },
+    "38483-4": {
+      "umol/L->mg/dL": {"scale": 0.0113096584, "offset": 0.0, "rule": "creatinine_molar_to_mass"}
+    },
+    "2160-0": {
+      "umol/L->mg/dL": {"scale": 0.0113096584, "offset": 0.0, "rule": "creatinine_molar_to_mass"}
+    },
+    "6299-2": {
+      "mmol/L->mg/dL": {"scale": 2.801, "offset": 0.0, "rule": "bun_molar_to_mass"}
+    },
+    "3094-0": {
+      "mmol/L->mg/dL": {"scale": 2.801, "offset": 0.0, "rule": "bun_molar_to_mass"}
+    },
+    "49765-1": {
+      "mmol/L->mg/dL": {"scale": 4.008, "offset": 0.0, "rule": "calcium_molar_to_mass"}
+    },
+    "17861-6": {
+      "mmol/L->mg/dL": {"scale": 4.008, "offset": 0.0, "rule": "calcium_molar_to_mass"}
+    },
+    "1975-2": {
+      "umol/L->mg/dL": {"scale": 0.0584658559, "offset": 0.0, "rule": "bilirubin_molar_to_mass"}
+    },
+    "718-7": {
+      "mmol/L->g/dL": {"scale": 1.611, "offset": 0.0, "rule": "hemoglobin_molar_to_mass"}
+    }
+  },
+  "general_conversions": {
+    "g/dL->g/L": {"scale": 10.0, "offset": 0.0, "rule": "dim_g_dl_to_g_l"},
+    "g/L->g/dL": {"scale": 0.1, "offset": 0.0, "rule": "dim_g_l_to_g_dl"},
+    "g/L->mg/dL": {"scale": 100.0, "offset": 0.0, "rule": "dim_g_l_to_mg_dl"},
+    "mg/dL->g/L": {"scale": 0.01, "offset": 0.0, "rule": "dim_mg_dl_to_g_l"},
+    "g/dL->mg/dL": {"scale": 1000.0, "offset": 0.0, "rule": "dim_g_dl_to_mg_dl"},
+    "mg/dL->g/dL": {"scale": 0.001, "offset": 0.0, "rule": "dim_mg_dl_to_g_dl"},
+    "mg/L->mg/dL": {"scale": 0.1, "offset": 0.0, "rule": "dim_mg_l_to_mg_dl"},
+    "mg/dL->mg/L": {"scale": 10.0, "offset": 0.0, "rule": "dim_mg_dl_to_mg_l"},
+    "ug/dL->mg/dL": {"scale": 0.001, "offset": 0.0, "rule": "dim_ug_dl_to_mg_dl"},
+    "ug/L->ng/mL": {"scale": 1.0, "offset": 0.0, "rule": "dim_ug_l_eq_ng_ml"},
+    "ng/mL->ug/L": {"scale": 1.0, "offset": 0.0, "rule": "dim_ng_ml_eq_ug_l"},
+    "ng/dL->ng/mL": {"scale": 0.01, "offset": 0.0, "rule": "dim_ng_dl_to_ng_ml"},
+    "ng/mL->ng/dL": {"scale": 100.0, "offset": 0.0, "rule": "dim_ng_ml_to_ng_dl"},
+    "pg/mL->ng/mL": {"scale": 0.001, "offset": 0.0, "rule": "dim_pg_ml_to_ng_ml"},
+    "umol/L->mmol/L": {"scale": 0.001, "offset": 0.0, "rule": "dim_umol_l_to_mmol_l"},
+    "mmol/L->umol/L": {"scale": 1000.0, "offset": 0.0, "rule": "dim_mmol_l_to_umol_l"},
+    "10*3/uL->10*6/uL": {"scale": 0.001, "offset": 0.0, "rule": "dim_10e3_to_10e6"},
+    "10*6/uL->10*3/uL": {"scale": 1000.0, "offset": 0.0, "rule": "dim_10e6_to_10e3"},
+    "degF->Cel": {"scale": 0.5555555556, "offset": -17.7777777778, "rule": "dim_degf_to_cel"},
+    "Cel->degF": {"scale": 1.8, "offset": 32.0, "rule": "dim_cel_to_degf"},
+    "[lb_av]->kg": {"scale": 0.45359237, "offset": 0.0, "rule": "dim_lb_to_kg"},
+    "kg->[lb_av]": {"scale": 2.2046226218, "offset": 0.0, "rule": "dim_kg_to_lb"},
+    "[in_i]->cm": {"scale": 2.54, "offset": 0.0, "rule": "dim_in_to_cm"},
+    "m->cm": {"scale": 100.0, "offset": 0.0, "rule": "dim_m_to_cm"},
+    "cm->m": {"scale": 0.01, "offset": 0.0, "rule": "dim_cm_to_m"},
+    "mm->cm": {"scale": 0.1, "offset": 0.0, "rule": "dim_mm_to_cm"},
+    "kPa->mm[Hg]": {"scale": 7.50062, "offset": 0.0, "rule": "dim_kpa_to_mmhg"}
+  },
+  "non_negative_units": [
+    "%",
+    "mg/dL",
+    "g/dL",
+    "g/L",
+    "mg/L",
+    "ng/dL",
+    "ng/mL",
+    "ug/dL",
+    "ug/L",
+    "pg/mL",
+    "mmol/L",
+    "umol/L",
+    "mEq/L",
+    "U/L",
+    "kU/L",
+    "m[IU]/L",
+    "10*3/uL",
+    "10*6/uL",
+    "kg",
+    "cm",
+    "m",
+    "mm",
+    "kg/m2",
+    "mm[Hg]",
+    "/min",
+    "fL",
+    "pg",
+    "mg/g",
+    "mL/min/{1.73_m2}"
+  ]
+}
