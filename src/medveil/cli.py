@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import duckdb
@@ -13,6 +14,15 @@ from rich.table import Table
 from medveil.config import PipelineConfig, resolve_pseudo_key
 from medveil.etl.contract import ContractError
 from medveil.etl.pipeline import run_pipeline
+from medveil.query.compiler import QueryValidationError
+from medveil.query.engine import QueryEngine, verify_dual_implementation
+from medveil.query.privacy_gate import CohortRefusedError
+from medveil.query.schema import (
+    CohortQuery,
+    FunnelQuery,
+    build_reference_research_funnel,
+    build_reference_research_query,
+)
 
 app = typer.Typer(
     name="medveil",
@@ -222,6 +232,183 @@ def audit(
         console.print(drug_tbl)
     finally:
         con.close()
+
+
+@app.command()
+def query(
+    db: Path = typer.Option(..., "--db", help="Path to clinical.duckdb warehouse."),
+    reference: bool = typer.Option(
+        False, "--reference", help="Run the reference research question."
+    ),
+    query_file: Path | None = typer.Option(
+        None, "--query-file", help="Path to JSON file matching CohortQuery schema."
+    ),
+) -> None:
+    """Run a declarative privacy-enforced CohortQuery against the Silver warehouse."""
+    if not db.exists():
+        err_console.print(f"[bold red]ERROR:[/bold red] database not found: {db}")
+        raise typer.Exit(code=2)
+    if reference == (query_file is not None):
+        err_console.print(
+            "[bold red]ERROR:[/bold red] specify exactly one of --reference or --query-file."
+        )
+        raise typer.Exit(code=2)
+
+    cfg = PipelineConfig()
+    engine = QueryEngine(db_path=db, config=cfg)
+    try:
+        if reference:
+            cq = build_reference_research_query(cfg)
+        else:
+            assert query_file is not None
+            raw = json.loads(query_file.read_text(encoding="utf-8"))
+            cq = CohortQuery.model_validate(raw)
+        res = engine.count_cohort(cq)
+    except CohortRefusedError as exc:
+        err_console.print(json.dumps(exc.payload, indent=2))
+        raise typer.Exit(code=3) from exc
+    except (QueryValidationError, ValueError) as exc:
+        err_console.print(f"[bold red]QUERY ERROR:[/bold red] {exc}")
+        raise typer.Exit(code=2) from exc
+
+    if "strata" in res:
+        tbl = Table(
+            title=f"Stratified Cohort Breakdown (total={res['patient_count']}, by={res['stratify_by']})"
+        )
+        tbl.add_column("Stratum")
+        tbl.add_column("Patients", justify="right")
+        tbl.add_column("Status")
+        for s in res["strata"]:
+            val_str = f"<{res['min_cohort_size']}" if s["suppressed"] else f"{s['patient_count']:,}"
+            status = s["suppression_type"] or "DISCLOSED"
+            tbl.add_row(escape(str(s["value"])), escape(val_str), escape(status))
+        console.print(tbl)
+    else:
+        rows_txt = (
+            f" ({res['qualifying_rows']:,} qualifying rows)"
+            if res.get("qualifying_rows") is not None
+            else ""
+        )
+        console.print(
+            f"[bold green]Answer:[/bold green] {res['patient_count']:,} patients{rows_txt} "
+            f"[dim](k >= {res['min_cohort_size']})[/dim]"
+        )
+
+
+@app.command()
+def funnel(
+    db: Path = typer.Option(..., "--db", help="Path to clinical.duckdb warehouse."),
+    reference: bool = typer.Option(
+        False, "--reference", help="Run the reference Privacy-Safe Cohort Attrition Funnel."
+    ),
+    funnel_file: Path | None = typer.Option(
+        None, "--funnel-file", help="Path to JSON file matching FunnelQuery schema."
+    ),
+) -> None:
+    """Run a Privacy-Safe Cohort Attrition Funnel with Step-Delta < k suppression."""
+    if not db.exists():
+        err_console.print(f"[bold red]ERROR:[/bold red] database not found: {db}")
+        raise typer.Exit(code=2)
+    if reference == (funnel_file is not None):
+        err_console.print(
+            "[bold red]ERROR:[/bold red] specify exactly one of --reference or --funnel-file."
+        )
+        raise typer.Exit(code=2)
+
+    cfg = PipelineConfig()
+    engine = QueryEngine(db_path=db, config=cfg)
+    try:
+        if reference:
+            fq = build_reference_research_funnel(cfg)
+        else:
+            assert funnel_file is not None
+            raw = json.loads(funnel_file.read_text(encoding="utf-8"))
+            fq = FunnelQuery.model_validate(raw)
+        res = engine.run_funnel(fq)
+    except (QueryValidationError, ValueError) as exc:
+        err_console.print(f"[bold red]FUNNEL ERROR:[/bold red] {exc}")
+        raise typer.Exit(code=2) from exc
+
+    k = res["min_cohort_size"]
+    tbl = Table(title=f"Privacy-Safe Cohort Attrition Funnel (k >= {k}, Step-Delta Guard)")
+    tbl.add_column("Step", justify="right")
+    tbl.add_column("Criterion")
+    tbl.add_column("Patients", justify="right")
+    tbl.add_column("Excluded", justify="right")
+    tbl.add_column("Privacy Status")
+    for s in res["steps"]:
+        pts_txt = "MASKED" if s["suppressed"] else f"{s['patient_count']:,}"
+        if s["suppressed"]:
+            excl_txt = f"<{k}" if s["suppression_reason"] == "STEP_DELTA_BELOW_THRESHOLD" else "—"
+            status_txt = f"[yellow]{s['suppression_reason']}[/yellow]"
+        else:
+            excl_txt = "—" if s["excluded_count"] is None else f"-{s['excluded_count']:,}"
+            status_txt = "[green]DISCLOSED[/green]"
+        tbl.add_row(str(s["step"]), escape(s["label"]), pts_txt, escape(excl_txt), status_txt)
+    console.print(tbl)
+    if res.get("qualifying_rows") is not None:
+        console.print(
+            f"[dim]Final qualifying observation rows: {res['qualifying_rows']:,}[/dim]"
+        )
+
+
+@app.command()
+def divergence(
+    db: Path = typer.Option(..., "--db", help="Path to clinical.duckdb warehouse."),
+    data_dir: Path | None = typer.Option(
+        None, "--data-dir", help="Optional raw CSV folder to run dual-implementation cross-check."
+    ),
+) -> None:
+    """Print sensitivity divergence table and optional independent Python cross-check."""
+    if not db.exists():
+        err_console.print(f"[bold red]ERROR:[/bold red] database not found: {db}")
+        raise typer.Exit(code=2)
+
+    cfg = PipelineConfig()
+    engine = QueryEngine(db_path=db, config=cfg)
+    rows = engine.compute_divergence_table()
+    tbl = Table(title="Cohort Rule Sensitivity / Divergence Table")
+    tbl.add_column("Interpretation Variant")
+    tbl.add_column("Count", justify="right")
+    tbl.add_column("Delta", justify="right")
+    tbl.add_column("Note")
+    for r in rows:
+        cnt_txt = f"<{cfg.min_cohort_size}" if r["suppressed"] else f"{r['count']:,}"
+        delta_txt = "—" if r["suppressed"] else f"{r['delta_vs_ref']:+d}"
+        tbl.add_row(escape(r["variant"]), escape(cnt_txt), delta_txt, escape(r["note"]))
+    console.print(tbl)
+
+    if data_dir is not None:
+        check = verify_dual_implementation(data_dir=data_dir, db_path=db, cfg=cfg)
+        if check["matched"]:
+            console.print(
+                "[bold green]Dual-Implementation Cross-Check: PASSED (100% exact match)[/bold green] "
+                f"[dim]steps={check['python_csv']['steps']} rows={check['python_csv']['qualifying_rows']}[/dim]"
+            )
+        else:
+            err_console.print(
+                f"[bold red]Dual-Implementation Cross-Check: FAILED[/bold red] {check}"
+            )
+            raise typer.Exit(code=1)
+
+
+@app.command()
+def serve(
+    db: Path = typer.Option(Path("./out/clinical.duckdb"), "--db", help="Path to clinical.duckdb."),
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind host."),
+    port: int = typer.Option(8000, "--port", help="Bind port."),
+) -> None:
+    """Start the hardened FastAPI MedVeil Query API server (Swagger UI at /docs)."""
+    import uvicorn
+
+    from medveil.api.app import create_app
+
+    if not db.exists():
+        err_console.print(f"[bold red]ERROR:[/bold red] database not found: {db}")
+        raise typer.Exit(code=2)
+
+    fastapi_app = create_app(db_path=db)
+    uvicorn.run(fastapi_app, host=host, port=port)
 
 
 if __name__ == "__main__":
