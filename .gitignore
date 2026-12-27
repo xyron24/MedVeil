@@ -1,0 +1,32 @@
+# Virtual environments
+.venv/
+venv/
+
+# Raw data and pipeline outputs (NEVER commit clinical data or derived DBs)
+/data/
+/coherent-clinical-data-csv/
+*.zip
+/out/
+/out_*/
+*.duckdb
+*.duckdb.wal
+
+# Python / tooling artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+
+# Secrets and local env
+.env
+.env.*
+
+# OS
+.DS_Store

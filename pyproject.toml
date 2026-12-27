@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medveil"
+version = "0.1.0"
+description = "Offline, deterministic, privacy-preserving clinical data ingestion, normalization, and safe cohort query platform."
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.1,<2.0",
+    "fastapi>=0.115,<1.0",
+    "uvicorn>=0.32,<1.0",
+    "pydantic>=2.9,<3.0",
+    "typer>=0.12,<1.0",
+    "rich>=13.9,<15.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9.0",
+    "httpx>=0.27,<1.0",
+    "ruff>=0.8,<1.0",
+    "hypothesis>=6.100,<7.0",
+]
+
+[project.scripts]
+medveil = "medveil.cli:app"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"medveil.etl" = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: tests running against the full 341 MB Coherent dataset",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008", "E501"]
