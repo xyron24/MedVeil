@@ -1,4 +1,4 @@
-"""Core MedVeil Phase 1 ETL pipeline: `:memory:` Bronze -> `ATTACH` Silver warehouse.
+"""Core MedVeil ETL pipeline: `:memory:` Bronze -> `ATTACH` Silver warehouse.
 
 Guarantees:
 - Raw CSV data and PII NEVER touch the persistent `.duckdb` file or WAL blocks.
@@ -352,7 +352,7 @@ def run_pipeline(
     key_override: bytes | None = None,
     extra_canary_tokens: set[str] | None = None,
 ) -> PipelineResult:
-    """Execute the full Phase 1 MedVeil pipeline from raw CSV folder to de-identified DuckDB."""
+    """Execute the full MedVeil pipeline from raw CSV folder to de-identified DuckDB."""
     t_total = time.perf_counter()
     cfg = config or PipelineConfig()
     timings_ms: dict[str, float] = {}

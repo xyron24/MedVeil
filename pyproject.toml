@@ -42,6 +42,9 @@ pythonpath = ["."]
 markers = [
     "slow: tests running against the full 341 MB Coherent dataset",
 ]
+filterwarnings = [
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated:UserWarning",
+]
 
 [tool.ruff]
 line-length = 100

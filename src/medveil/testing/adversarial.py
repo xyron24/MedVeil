@@ -10,12 +10,12 @@ from __future__ import annotations
 import json
 import tempfile
 import time
+import warnings
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
 import duckdb
-from fastapi.testclient import TestClient
 
 from medveil.api.app import create_app
 from medveil.config import PipelineConfig
@@ -31,6 +31,14 @@ from medveil.testing.fixtures import (
     make_patient_row,
     write_clinical_folder,
 )
+
+with warnings.catch_warnings():
+    warnings.filterwarnings(
+        "ignore",
+        message=r".*starlette\.testclient.*",
+        category=UserWarning,
+    )
+    from fastapi.testclient import TestClient
 
 
 @dataclass(frozen=True)

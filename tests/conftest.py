@@ -1,4 +1,4 @@
-"""Shared synthetic fixture builders for MedVeil Phase 1 tests."""
+"""Shared synthetic fixture builders for MedVeil tests."""
 
 from __future__ import annotations
 
