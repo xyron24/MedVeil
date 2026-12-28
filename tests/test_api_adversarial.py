@@ -202,3 +202,81 @@ def test_sqli_disallowed_fields_and_rate_limit(make_folder, tmp_path: Path):
     ]
     assert 429 in statuses
     assert len(app.state.query_audit_log) >= 5
+
+
+def test_web_console_assets_and_security_headers(make_folder, tmp_path: Path):
+    db = _build_api_test_db(make_folder, tmp_path)
+    client = TestClient(create_app(db, dataset_mode="warehouse"))
+
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json()["dataset_mode"] == "warehouse"
+
+    for path, expected_ctype in (
+        ("/", "text/html"),
+        ("/ui/styles.css", "text/css"),
+        ("/ui/app.js", "application/javascript"),
+    ):
+        resp = client.get(path)
+        assert resp.status_code == 200
+        assert expected_ctype in resp.headers.get("content-type", "")
+        assert resp.headers.get("x-frame-options") == "DENY"
+        assert resp.headers.get("x-content-type-options") == "nosniff"
+        assert resp.headers.get("referrer-policy") == "no-referrer"
+        csp = resp.headers.get("content-security-policy", "")
+        assert "default-src 'self'" in csp
+        assert "script-src 'self'" in csp
+
+    # Ensure zero inline script blocks or inline event handlers in index.html
+    html = client.get("/").text
+    assert "onclick=" not in html.lower()
+    assert "<script src=\"/ui/app.js\" defer></script>" in html
+
+
+def test_research_funnel_and_adversarial_endpoints(make_folder, tmp_path: Path):
+    db = _build_api_test_db(make_folder, tmp_path)
+    client = TestClient(create_app(db))
+
+    r_funnel = client.get("/api/v1/research/funnel")
+    assert r_funnel.status_code == 200
+    data = r_funnel.json()
+    assert data["min_cohort_size"] == 10
+    assert isinstance(data["steps"], list) and len(data["steps"]) == 6
+    assert data["steps"][0]["patient_count"] == 35
+
+    r_adv1 = client.post("/api/v1/adversarial/run")
+    assert r_adv1.status_code == 200
+    p1 = r_adv1.json()
+    assert p1["total"] == 12
+    assert p1["passed"] == 12
+    assert p1["cached"] is False
+    assert len(p1["results"]) == 12
+
+    # Second call within TTL serves cached payload cleanly
+    r_adv2 = client.post("/api/v1/adversarial/run")
+    assert r_adv2.status_code == 200
+    assert r_adv2.json()["cached"] is True
+
+
+def test_asgi_synthetic_sandbox_cold_startup(monkeypatch, tmp_path: Path):
+    import importlib
+
+    import medveil.api.asgi as asgi_mod
+
+    sandbox_dir = tmp_path / "asgi_sandbox"
+    monkeypatch.setenv("MEDVEIL_SYNTHETIC_DEMO", "true")
+    monkeypatch.setenv("MEDVEIL_DEMO_DIR", str(sandbox_dir))
+    monkeypatch.delenv("MEDVEIL_DB_PATH", raising=False)
+
+    reloaded = importlib.reload(asgi_mod)
+    client = TestClient(reloaded.app)
+    h = client.get("/health")
+    assert h.status_code == 200
+    assert h.json()["dataset_mode"] == "synthetic_sandbox"
+
+    r_fun = client.get("/api/v1/research/funnel")
+    assert r_fun.status_code == 200
+    assert r_fun.json()["steps"][4]["suppressed"] is True
+    assert r_fun.json()["steps"][4]["suppression_reason"] == "STEP_DELTA_BELOW_THRESHOLD"
+    assert client.get("/").status_code == 200
+
