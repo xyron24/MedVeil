@@ -1,4 +1,4 @@
-"""MedVeil CLI (Phase 1): run, verify-date-shift, and audit."""
+"""MedVeil CLI: ETL, privacy verification, cohort queries, adversarial suite, and API."""
 
 from __future__ import annotations
 
@@ -390,6 +390,71 @@ def divergence(
                 f"[bold red]Dual-Implementation Cross-Check: FAILED[/bold red] {check}"
             )
             raise typer.Exit(code=1)
+
+
+@app.command()
+def adversarial(
+    json_out: Path | None = typer.Option(
+        None, "--json-out", help="Optional path to write full JSON results matrix."
+    ),
+) -> None:
+    """Run the 12-scenario break-your-own-pipeline adversarial verification matrix."""
+    from medveil.testing.adversarial import results_to_json, run_adversarial_suite
+
+    results = run_adversarial_suite()
+    tbl = Table(title="MedVeil Adversarial Verification Matrix (12 Scenarios)")
+    tbl.add_column("ID")
+    tbl.add_column("Layer")
+    tbl.add_column("Attack")
+    tbl.add_column("Outcome")
+    tbl.add_column("Status")
+    tbl.add_column("ms", justify="right")
+    for r in results:
+        status = "[green]PASS[/green]" if r.passed else "[red]FAIL[/red]"
+        tbl.add_row(
+            r.scenario_id,
+            escape(r.layer),
+            escape(r.attack),
+            escape(r.actual_outcome),
+            status,
+            f"{r.duration_ms:.1f}",
+        )
+    console.print(tbl)
+
+    if json_out is not None:
+        json_out.parent.mkdir(parents=True, exist_ok=True)
+        json_out.write_text(results_to_json(results), encoding="utf-8")
+        console.print(f"[dim]JSON matrix written to {json_out}[/dim]")
+
+    passed_n = sum(1 for r in results if r.passed)
+    total_n = len(results)
+    if passed_n != total_n:
+        err_console.print(
+            f"[bold red]Adversarial Suite: FAILED ({passed_n}/{total_n} passed)[/bold red]"
+        )
+        raise typer.Exit(code=1)
+    console.print(f"[bold green]Adversarial Suite: PASSED ({passed_n}/{total_n})[/bold green]")
+
+
+@app.command("demo-data")
+def demo_data(
+    out: Path = typer.Option(..., "--out", help="Destination directory for synthetic 4-CSV folder."),
+    patients: int = typer.Option(
+        60, "--patients", min=35, max=5000, help="Number of synthetic patients to generate."
+    ),
+    seed: int = typer.Option(42, "--seed", help="Deterministic PRNG seed."),
+) -> None:
+    """Generate a 100%-synthetic 4-CSV clinical folder for demos, CI, and testing."""
+    from medveil.testing.fixtures import generate_demo_dataset
+
+    summary = generate_demo_dataset(out_dir=out, n_patients=patients, seed=seed)
+    console.print(
+        f"[bold green]Synthetic demo dataset written to {summary['out_dir']}[/bold green] "
+        f"[dim](patients={summary['patients']}, seed={summary['seed']}, "
+        f"post_a1c_step_delta={summary['expected_step_delta_post_a1c']}, "
+        f"qualifying={summary['expected_qualifying']}, "
+        f"rare_dx_patients={summary['rare_condition_patients']})[/dim]"
+    )
 
 
 @app.command()
