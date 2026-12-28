@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>MedVeil · Clinical Data Platform</title>
+  <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="stage" id="stage">
+    <header class="nav-shell">
+      <div class="nav-inner">
+        <a class="brand" href="#sec-overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5 4.5 5.8v5.6c0 4.8 3.2 8.5 7.5 10.1 4.3-1.6 7.5-5.3 7.5-10.1V5.8L12 2.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+              <path d="M7.5 12h2.4l1.4-2.8 1.9 5.4 1.5-2.6h2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-title">MedVeil</span>
+          <span class="brand-sub">Clinical Platform</span>
+        </a>
+
+        <nav class="nav-center" id="nav-seg" aria-label="Dashboard sections">
+          <span class="nav-thumb" id="nav-thumb" aria-hidden="true"></span>
+          <button type="button" class="nav-tab" data-jump="sec-overview" aria-selected="true">Overview</button>
+          <button type="button" class="nav-tab" data-jump="sec-funnel" aria-selected="false">Funnel</button>
+          <button type="button" class="nav-tab" data-jump="sec-explorer" aria-selected="false">Explorer</button>
+          <button type="button" class="nav-tab" data-jump="sec-verification" aria-selected="false">Verification</button>
+        </nav>
+
+        <div class="nav-right">
+          <div class="status-pill" id="mode-pill">
+            <span class="status-dot"></span>
+            <span id="mode-label">Loading…</span>
+            <span class="k-sep">·</span>
+            <span class="k-chip" id="k-chip">k ≥ 10</span>
+            <span class="clock-sep">·</span>
+            <span class="clock" id="clock">—</span>
+          </div>
+          <a class="link-quiet" href="/docs" target="_blank" rel="noopener noreferrer">OpenAPI ↗</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="canvas">
+      <section class="hero" id="sec-overview">
+        <div>
+          <h1>Clinical Data Platform</h1>
+          <p class="hero-sub" id="hero-summary">Memory-isolated DuckDB ingestion, HMAC pseudonymization, and privacy-safe cohort analytics.</p>
+        </div>
+        <div class="hero-actions" role="toolbar" aria-label="Primary actions">
+          <button type="button" id="open-probes-btn">Privacy Probes</button>
+          <button type="button" id="hero-adv-btn">Run 12/12 Adversarial</button>
+          <button type="button" class="btn-primary" id="open-builder-btn">Cohort Builder</button>
+        </div>
+      </section>
+
+      <!-- 3-Column Grouped Metric Strip -->
+      <section class="kpi-strip hbg-card" aria-label="Platform metrics">
+        <div class="hbg-frame" aria-hidden="true"><div class="hbg-spot"></div></div>
+        <div class="hbg-fill" aria-hidden="true"></div>
+
+        <div class="kpi">
+          <div class="kpi-main">
+            <div class="kpi-label">Reference Cohort</div>
+            <div class="kpi-value" id="kpi-cohort">—</div>
+            <div class="kpi-sub" id="kpi-cohort-sub">Loading cohort metrics…</div>
+          </div>
+          <span class="kpi-badge ok" id="kpi-cohort-badge">k ≥ 10</span>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-main">
+            <div class="kpi-label">Row Conservation</div>
+            <div class="kpi-value" id="kpi-kept">—</div>
+            <div class="kpi-sub" id="kpi-kept-sub">Loading conservation audit…</div>
+          </div>
+          <span class="kpi-badge" id="kpi-ri-badge">Checking</span>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-main">
+            <div class="kpi-label">Zero-PII Gate</div>
+            <div class="kpi-value" id="kpi-pii">—</div>
+            <div class="kpi-sub" id="kpi-pii-sub">Scanning schema &amp; binary bytes…</div>
+          </div>
+          <div class="kpi-ring" aria-hidden="true">
+            <svg viewBox="0 0 42 42">
+              <circle cx="21" cy="21" r="17" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3.5"/>
+              <circle id="kpi-pii-ring" class="kpi-ring-arc" cx="21" cy="21" r="17" fill="none" stroke="#699F8D" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="106.81" stroke-dashoffset="106.81"/>
+            </svg>
+            <span class="kpi-ring-txt" id="kpi-pii-pct">—</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="toast-bar" id="msg" role="status" aria-live="polite"></div>
+
+      <!-- Telemetry Row: Cohort Attrition Funnel + k-Anonymity Ladder -->
+      <section class="telemetry-grid" id="sec-funnel">
+        <article class="card hbg-card">
+          <div class="hbg-frame" aria-hidden="true"><div class="hbg-spot"></div></div>
+          <div class="hbg-fill" aria-hidden="true"></div>
+          <div class="card-head">
+            <h2 class="card-title">Cohort Attrition Funnel</h2>
+            <span class="card-meta" id="funnel-meta">Step-Delta &lt; 10 Guard active</span>
+          </div>
+          <div class="graph-wrap" id="funnel-wrap">
+            <div class="g-tip" id="funnel-tip" role="status"></div>
+            <div id="funnel-svg-host" style="width:100%;height:100%"></div>
+          </div>
+          <div class="funnel-legend" id="funnel-legend"></div>
+        </article>
+
+        <article class="card hbg-card">
+          <div class="hbg-frame" aria-hidden="true"><div class="hbg-spot"></div></div>
+          <div class="hbg-fill" aria-hidden="true"></div>
+          <div class="card-head">
+            <h2 class="card-title">k-Anonymity &amp; Integrity</h2>
+            <span class="card-meta" id="kanon-meta">Quasi-identifier ladder</span>
+          </div>
+          <div class="graph-wrap compact" id="kanon-wrap">
+            <div class="g-tip" id="kanon-tip" role="status"></div>
+            <div id="kanon-svg-host" style="width:100%;height:100%"></div>
+          </div>
+          <div class="cap-compact">
+            <div class="cap-row">
+              <div class="cap-top"><span class="cap-name">Silver Kept</span><span class="cap-nums" id="m-kept-label">—</span></div>
+              <div class="meter"><i id="m-kept-bar"></i></div>
+            </div>
+            <div class="cap-row">
+              <div class="cap-top"><span class="cap-name">Single-Unit Labs</span><span class="cap-nums" id="m-unit-label">—</span></div>
+              <div class="meter"><i class="green" id="m-unit-bar"></i></div>
+            </div>
+          </div>
+          <div class="cap-foot" id="privacy-foot">
+            <span>salt_source: <code id="foot-salt">—</code></span>
+            <span>date_shifted: <code id="foot-shift">—</code></span>
+            <span>min_k: <code id="foot-k">10</code></span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Inset-Grouped Explorer Table -->
+      <section class="card dir-card hbg-card" id="sec-explorer">
+        <div class="hbg-frame" aria-hidden="true"><div class="hbg-spot"></div></div>
+        <div class="hbg-fill" aria-hidden="true"></div>
+        <div class="dir-head">
+          <div class="dir-title-wrap">
+            <h2 class="card-title">Cohort &amp; Catalog Explorer</h2>
+            <span class="dir-count" id="explorer-count">—</span>
+          </div>
+          <div class="dir-tools">
+            <div class="pill-tabs" role="tablist" aria-label="Catalog views">
+              <button type="button" class="pill-tab" role="tab" data-exp="divergence" aria-selected="true">Divergence</button>
+              <button type="button" class="pill-tab" role="tab" data-exp="conditions" aria-selected="false">Conditions</button>
+              <button type="button" class="pill-tab" role="tab" data-exp="medications" aria-selected="false">Medications</button>
+              <button type="button" class="pill-tab" role="tab" data-exp="labs" aria-selected="false">Labs</button>
+            </div>
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input class="search-field" id="explorer-search" type="search" placeholder="Filter rows…" aria-label="Filter catalog rows">
+            </div>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead id="explorer-thead"></thead>
+            <tbody id="explorer-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Verification & Audit Strip -->
+      <section class="card pipe-card hbg-card" id="sec-verification">
+        <div class="hbg-frame" aria-hidden="true"><div class="hbg-spot"></div></div>
+        <div class="hbg-fill" aria-hidden="true"></div>
+        <div class="statebar">
+          <div class="facts-row">
+            <div class="fact">Zero-PII Gate <b id="f-pii">—</b></div>
+            <div class="fact">Conservation <b id="f-cons">—</b></div>
+            <div class="fact">Unit Changes <b id="f-units">—</b></div>
+            <div class="fact">Quarantined <b id="f-rej">—</b></div>
+          </div>
+          <button type="button" id="card-adv-btn">Run Adversarial Matrix</button>
+        </div>
+        <p class="sub-label">Adversarial Verification Matrix (12 Scenarios)</p>
+        <div class="pipeline" id="adv-grid"></div>
+        <p class="sub-label" id="audit-chips-label" hidden>Audit: Quarantine, Unit Changes &amp; Quality Warnings</p>
+        <div class="pipeline" id="audit-grid"></div>
+      </section>
+
+      <footer class="footer">
+        <span>MedVeil · Read-only aggregate query surface · Zero raw SQL or row-level endpoints</span>
+        <span><a href="/docs" target="_blank" rel="noopener noreferrer">OpenAPI / Swagger</a> · <a href="/api/v1/audit/summary" target="_blank" rel="noopener noreferrer">Audit JSON</a> · <a href="/health" target="_blank" rel="noopener noreferrer">Health</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Slide-Over Sheet (Cohort Builder · Privacy Probes · Inspector) -->
+  <div class="scrim" id="sheet-scrim" aria-hidden="true"></div>
+  <aside class="sheet" id="ops-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+    <span class="sheet-grabber" aria-hidden="true"></span>
+    <div class="sheet-drag-bar" id="sheet-drag">
+      <h2 class="sheet-title" id="sheet-title">Cohort Builder</h2>
+      <button type="button" class="sheet-close" id="sheet-close" aria-label="Close panel">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="seg" id="op-seg" role="tablist" aria-label="Workspace tools">
+        <span class="seg-thumb" id="op-seg-thumb" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-btn-builder" data-tab="builder" aria-selected="true" aria-controls="panel-builder">Cohort Builder</button>
+        <button type="button" role="tab" id="tab-btn-probes" data-tab="probes" aria-selected="false" aria-controls="panel-probes">Privacy Probes</button>
+        <button type="button" role="tab" id="tab-btn-inspector" data-tab="inspector" aria-selected="false" aria-controls="panel-inspector">Inspector</button>
+      </div>
+
+      <!-- Tab 1: Cohort Builder -->
+      <div id="panel-builder" class="tab-panel">
+        <form id="cohort-form" novalidate>
+          <div class="form-row-2">
+            <div>
+              <label for="q-cond">Condition code</label>
+              <input id="q-cond" value="44054006" placeholder="e.g. 44054006 (optional)">
+            </div>
+            <div>
+              <label for="q-med">Medication generic</label>
+              <input id="q-med" value="metformin" placeholder="e.g. metformin (optional)">
+            </div>
+          </div>
+
+          <label for="q-lab">Observation LOINC code</label>
+          <input id="q-lab" value="4548-4" placeholder="e.g. 4548-4 (optional)">
+
+          <div class="form-row-3">
+            <div>
+              <label for="q-op">Op</label>
+              <select id="q-op">
+                <option value=">">&gt;</option>
+                <option value=">=">&ge;</option>
+                <option value="<">&lt;</option>
+                <option value="<=">&le;</option>
+                <option value="==">=</option>
+              </select>
+            </div>
+            <div>
+              <label for="q-val">Threshold</label>
+              <input id="q-val" type="number" step="0.1" value="5.7" placeholder="5.7">
+            </div>
+            <div>
+              <label for="q-unit">Unit</label>
+              <select id="q-unit">
+                <option value="%">%</option>
+                <option value="mmol/mol">mmol/mol</option>
+                <option value="">auto</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label for="q-temporal">Temporal rule</label>
+              <select id="q-temporal">
+                <option value="strictly_after">Strictly after med</option>
+                <option value="on_or_after">On or after med</option>
+                <option value="any">Any date</option>
+              </select>
+            </div>
+            <div>
+              <label for="q-age">Min age at med</label>
+              <input id="q-age" type="number" min="0" max="90" value="18">
+            </div>
+          </div>
+
+          <label for="q-strat">Stratify breakdown (optional)</label>
+          <select id="q-strat">
+            <option value="">None (total count only)</option>
+            <option value="gender">gender</option>
+            <option value="age_band_10">age_band_10</option>
+            <option value="race">race</option>
+            <option value="ethnicity">ethnicity</option>
+            <option value="is_deceased">is_deceased</option>
+          </select>
+
+          <button type="submit" class="primary" id="q-submit">Run Privacy-Safe Query</button>
+        </form>
+
+        <div id="builder-result"></div>
+      </div>
+
+      <!-- Tab 2: Privacy Probes -->
+      <div id="panel-probes" class="tab-panel" hidden>
+        <p style="font-size:0.78rem;color:var(--ink-2);margin:0 0 0.85rem">
+          Fire real adversarial requests straight against this server and verify uniform refusals, input validation, and zero payload echo.
+        </p>
+        <div class="probe-grid">
+          <button type="button" class="probe-btn" data-probe="uniform403">
+            <span>
+              <span class="probe-btn-title">Uniform 403 Refusal (k = 0)</span>
+              <span class="probe-btn-sub">condition code: NONEXISTENT_DX</span>
+            </span>
+            <span class="badge b-warn">403</span>
+          </button>
+          <button type="button" class="probe-btn" data-probe="sqli">
+            <span>
+              <span class="probe-btn-title">SQL Injection Literal</span>
+              <span class="probe-btn-sub">' OR '1'='1' --</span>
+            </span>
+            <span class="badge b-warn">403</span>
+          </button>
+          <button type="button" class="probe-btn" data-probe="extraZip">
+            <span>
+              <span class="probe-btn-title">Forbidden Field (zip)</span>
+              <span class="probe-btn-sub">extra="forbid" schema check</span>
+            </span>
+            <span class="badge b-err">422</span>
+          </button>
+          <button type="button" class="probe-btn" data-probe="stratZip">
+            <span>
+              <span class="probe-btn-title">Disallowed Stratify (zip)</span>
+              <span class="probe-btn-sub">stratify_by: "zip"</span>
+            </span>
+            <span class="badge b-err">422</span>
+          </button>
+        </div>
+        <div id="probe-result"></div>
+      </div>
+
+      <!-- Tab 3: Inspector -->
+      <div id="panel-inspector" class="tab-panel" hidden>
+        <div id="inspector-body" class="empty">Select any adversarial scenario chip or warning to inspect full verification evidence.</div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/ui/app.js" defer></script>
+</body>
+</html>
