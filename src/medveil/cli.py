@@ -462,17 +462,32 @@ def serve(
     db: Path = typer.Option(Path("./out/clinical.duckdb"), "--db", help="Path to clinical.duckdb."),
     host: str = typer.Option("127.0.0.1", "--host", help="Bind host."),
     port: int = typer.Option(8000, "--port", help="Bind port."),
+    synthetic_demo: bool = typer.Option(
+        False,
+        "--synthetic-demo",
+        help="Serve a deterministic 100%-synthetic 240-patient sandbox instead of --db.",
+    ),
 ) -> None:
-    """Start the hardened FastAPI MedVeil Query API server (Swagger UI at /docs)."""
+    """Start the MedVeil Clinical Console & hardened FastAPI Query API server."""
     import uvicorn
 
     from medveil.api.app import create_app
 
-    if not db.exists():
-        err_console.print(f"[bold red]ERROR:[/bold red] database not found: {db}")
-        raise typer.Exit(code=2)
+    if synthetic_demo:
+        from medveil.api.asgi import build_sandbox_db
 
-    fastapi_app = create_app(db_path=db)
+        target_db = build_sandbox_db()
+        mode = "synthetic_sandbox"
+    else:
+        if not db.exists():
+            err_console.print(f"[bold red]ERROR:[/bold red] database not found: {db}")
+            raise typer.Exit(code=2)
+        target_db = db
+        mode = "warehouse"
+
+    console.print(f"[bold green]MedVeil Console:[/bold green] http://{host}:{port}/")
+    console.print(f"[dim]OpenAPI Docs:    http://{host}:{port}/docs | mode={mode}[/dim]")
+    fastapi_app = create_app(db_path=target_db, dataset_mode=mode)
     uvicorn.run(fastapi_app, host=host, port=port)
 
 

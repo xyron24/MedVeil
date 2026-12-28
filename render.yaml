@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: medveil-sandbox
+    runtime: python
+    plan: free
+    buildCommand: pip install .
+    startCommand: uvicorn medveil.api.asgi:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: MEDVEIL_SYNTHETIC_DEMO
+        value: "true"
+      - key: PYTHON_VERSION
+        value: "3.11.11"

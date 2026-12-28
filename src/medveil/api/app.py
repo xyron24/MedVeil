@@ -21,7 +21,7 @@ from typing import Literal
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from medveil import __version__
 from medveil.config import PipelineConfig
@@ -31,8 +31,22 @@ from medveil.query.privacy_gate import CohortRefusedError
 from medveil.query.schema import (
     CohortQuery,
     FunnelQuery,
+    build_reference_research_funnel,
     build_reference_research_query,
 )
+
+UI_DIR = Path(__file__).parent / "ui"
+UI_SECURITY_HEADERS: dict[str, str] = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": (
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "script-src 'self'; img-src 'self' data:"
+    ),
+}
+ADVERSARIAL_CACHE_TTL_S = 30.0
 
 
 def create_app(
@@ -40,6 +54,7 @@ def create_app(
     config: PipelineConfig | None = None,
     rate_limit_max: int = 100,
     rate_limit_window_s: int = 3600,
+    dataset_mode: str = "warehouse",
 ) -> FastAPI:
     """Create a configured, hardened FastAPI application serving `db_path` read-only."""
     cfg = config or PipelineConfig()
@@ -57,6 +72,8 @@ def create_app(
 
     rate_lock = threading.Lock()
     rate_buckets: dict[str, deque[float]] = defaultdict(deque)
+    adv_lock = threading.Lock()
+    adv_cache: dict[str, object] = {"ts": 0.0, "payload": None}
     audit_log: list[dict] = []
     app.state.query_audit_log = audit_log
     app.state.engine = engine
@@ -150,9 +167,30 @@ def create_app(
             },
         )
 
+    def _ui_file(filename: str, media_type: str) -> FileResponse:
+        target = UI_DIR / filename
+        return FileResponse(target, media_type=media_type, headers=UI_SECURITY_HEADERS)
+
+    @app.get("/", include_in_schema=False)
+    def ui_index() -> FileResponse:
+        return _ui_file("index.html", "text/html; charset=utf-8")
+
+    @app.get("/ui/styles.css", include_in_schema=False)
+    def ui_styles() -> FileResponse:
+        return _ui_file("styles.css", "text/css; charset=utf-8")
+
+    @app.get("/ui/app.js", include_in_schema=False)
+    def ui_script() -> FileResponse:
+        return _ui_file("app.js", "application/javascript; charset=utf-8")
+
     @app.get("/health")
     def health() -> dict:
-        return {"status": "ok", "version": __version__, "min_cohort_size": cfg.min_cohort_size}
+        return {
+            "status": "ok",
+            "version": __version__,
+            "min_cohort_size": cfg.min_cohort_size,
+            "dataset_mode": dataset_mode,
+        }
 
     @app.get("/api/v1/audit/summary")
     def audit_summary() -> dict:
@@ -222,6 +260,54 @@ def create_app(
         result = engine.count_cohort(ref_q)
         _log_event(request.url.path, _hash_payload("reference"), 200, False)
         return result
+
+    @app.get("/api/v1/research/funnel")
+    def research_funnel(request: Request):
+        limited = _check_rate_limit(request)
+        if limited is not None:
+            return limited
+        result = engine.run_funnel(build_reference_research_funnel(cfg))
+        has_suppression = any(s.get("suppressed") for s in result.get("steps", []))
+        _log_event(request.url.path, _hash_payload("reference_funnel"), 200, has_suppression)
+        return result
+
+    @app.post("/api/v1/adversarial/run")
+    def run_adversarial(request: Request):
+        limited = _check_rate_limit(request)
+        if limited is not None:
+            return limited
+        from medveil.testing.adversarial import run_adversarial_suite
+
+        with adv_lock:
+            now = time.monotonic()
+            cached_payload = adv_cache["payload"]
+            cached_ts = float(adv_cache["ts"])  # type: ignore[arg-type]
+            if cached_payload is not None and (now - cached_ts) < ADVERSARIAL_CACHE_TTL_S:
+                _log_event(request.url.path, _hash_payload("adversarial_cached"), 200, False)
+                return {**cached_payload, "cached": True}  # type: ignore[dict-item]
+
+            results = run_adversarial_suite()
+            payload = {
+                "total": len(results),
+                "passed": sum(1 for r in results if r.passed),
+                "cached": False,
+                "results": [
+                    {
+                        "scenario_id": r.scenario_id,
+                        "layer": r.layer,
+                        "attack": r.attack,
+                        "expected_defense": r.expected_defense,
+                        "actual_outcome": r.actual_outcome,
+                        "passed": r.passed,
+                        "duration_ms": r.duration_ms,
+                    }
+                    for r in results
+                ],
+            }
+            adv_cache["ts"] = time.monotonic()
+            adv_cache["payload"] = payload
+        _log_event(request.url.path, _hash_payload("adversarial_run"), 200, False)
+        return payload
 
     @app.get("/api/v1/research/divergence")
     def research_divergence(request: Request):
