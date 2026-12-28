@@ -1,0 +1,111 @@
+\RequirePackage{fix-cm}
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[top=0.36in, bottom=0.46in, left=0.48in, right=0.48in, footskip=14pt]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\definecolor{linkblue}{RGB}{25, 75, 145}
+\definecolor{slatehdr}{RGB}{30, 48, 72}
+\definecolor{muted}{RGB}{90, 102, 118}
+
+\hypersetup{colorlinks=true, urlcolor=linkblue}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\fancyfoot[L]{\scriptsize\textcolor{muted}{Vaibhav Pandey $|$ MedVeil Technical Proposal $|$ Dumroo Hackathon 2026 (Problem 3)}}
+\fancyfoot[R]{\scriptsize\textcolor{muted}{Page \thepage\ of \pageref*{LastPage}}}
+
+\setlength{\parskip}{2.2pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=12pt, itemsep=1.5pt, topsep=1.5pt, parsep=0pt, partopsep=0pt}
+
+\newcommand{\secHeading}[1]{%
+  \vspace{5pt}
+  {\fontsize{9.2}{10.5}\selectfont\bfseries\textcolor{slatehdr}{#1}}
+  \vspace{1.2pt}
+  \hrule height 0.45pt
+  \vspace{2.5pt}
+}
+
+\begin{document}
+\fontsize{7.95}{9.5}\selectfont
+
+% HEADER
+{\fontsize{13.5}{15}\selectfont\textbf{\textcolor{slatehdr}{MedVeil: Mini Clinical Data Platform}}} \hfill {\fontsize{8.3}{9.5}\selectfont December 28, 2026} \\[2pt]
+{\fontsize{7.7}{9.0}\selectfont
+Vaibhav Pandey \;$|$\; B.E.\ Computer Engineering, AIT Pune \;$|$\;
+\href{https://github.com/xyron24/MedVeil}{github.com/xyron24/MedVeil} \;$|$\;
+Dumroo Hackathon 2026 (Problem 3)}
+
+\vspace{3pt}
+\hrule height 0.85pt
+\vspace{4pt}
+
+% EXECUTIVE RESULT
+\textbf{Executive Result.} Across the 341\,MB Coherent dataset (1,891,032 rows, 4 CSVs), \textbf{66 distinct adult patients} (658 qualifying HbA1c rows; 33 deceased, 33 living) had type 2 diabetes, started metformin at age $\ge$18, and recorded at least one HbA1c $>5.7\%$ on a strictly later calendar day. Cold execution takes \textbf{15.5\,s} with 100\% row conservation, 0 orphan FKs, 0 multi-unit numeric labs, 0 PII hits (including a 104.1\,MB raw \texttt{.duckdb} binary scan), $\Delta = 0$ date-shift invariance, 100\% pure-Python vs.\ DuckDB parity, 12/12 adversarial checks, and 37/37 tests passing.
+
+% 1. ARCHITECTURE, INGESTION & NORMALIZATION
+\secHeading{1.\ Architecture, Ingestion, and Normalization}
+\begin{itemize}
+  \item \textbf{Memory-isolated DuckDB pipeline:} Pure DuckDB plus thin Python avoids Postgres/Redis/Kafka overhead while keeping raw PII strictly in RAM. Stage~0 checks file presence, strict UTF-8/BOM, SHA-256 digests, and headers before writing any file (exit~2, zero partial artifacts). Bronze CSVs load in \texttt{:memory:} DuckDB; RFC-2104 \texttt{HMAC-SHA256} (\texttt{PAT-}/\texttt{ENC-}/\texttt{PAY-}) runs as vectorized SQL macros (byte-exact parity with Python \texttt{hmac.new}; $\ge$256-bit env key or ephemeral CSPRNG, never persisted). Only de-identified star-schema tables and PII-free audits reach \texttt{clinical.duckdb} via atomic \texttt{os.replace}.
+  \item \textbf{Zero silent drops:} Hard invariant $\text{physical} = \text{csv\_rej} + \text{kept} + \text{pipe\_rej}$ (\texttt{patients} 3,539$\to$3,539; \texttt{conditions} 35,874$\to$35,874; \texttt{medications} 371,210$\to$371,140, 70 \texttt{STOP\_BEFORE\_START}; \texttt{observations} 1,480,409$\to$1,479,160, 1,249 \texttt{EXACT\_DUPLICATE}). \texttt{reject\_errors} is deduplicated by \texttt{line} so ragged rows count once; \texttt{audit\_rejections} stores \texttt{sha256(csv\_line)} only.
+  \item \textbf{Normalization and clinical rules:} Literal ISO-8601 dates (no TZ shift) + completed-birthday SQL age macro (fixes DuckDB's \texttt{date\_diff('year')} bug). Drugs use a 3-tier offline RxNorm/brand parser with salt/typo stripping (164 pairs; metformin: 28,065 rows by code = 28,065 by generic). Labs enforce one unit per numeric code (0 conflicts; converts \texttt{33914-3} eGFR 14,640 rows, \texttt{10834-0} Globulin \texttt{g/dL}$\to$\texttt{g/L} 10 rows, aliases \texttt{[iU]/L}, \texttt{K/uL}, \texttt{ng/dl}). Cohort rules: \texttt{SNOMED 44054006} (382 pts; text match misses 18), strict \texttt{>} later day (17 same-day HbA1c rows share identical UTC timestamp with first metformin), retain deceased (33/66, no survivorship bias), $+1$\,d UTC-midnight grace (141 emergency meds, 0 metformin; $>+1$\,d quarantined). Source anomalies disclosed in \texttt{manifest.json}: \texttt{10834-0} Globulin median 2.70 (g/dL scale) and 4,547 HbA1c rows $<3.0\%$ (Issue \#1693). Full schema and 11-row sensitivity table live in \href{https://github.com/xyron24/MedVeil/blob/main/README.md}{\texttt{README.md}} and \texttt{docs/PRD.md}.
+\end{itemize}
+
+% 2. PRIVACY, BONUSES & MULTI-QUERY DEFENSE
+\secHeading{2.\ Privacy Controls, Optional Bonuses, and Multi-Query Defense}
+\begin{itemize}
+  \item \textbf{Measured \textit{k}-anonymity ladder:} Computed in RAM before dropping PII: \texttt{ZIP+sex+5y} yields 1,351 groups (1,040 singletons, max 9); \texttt{County+sex+10y} still leaves 114 groups $<10$ (17 singletons). Only \texttt{Sex+5y} (38 groups, min 33) and \texttt{Sex+10y} (20 groups, min 33) have zero groups $<10$. Silver drops names, IDs, addresses, ZIP, city, county, and birth/death dates, and top-codes ages $\ge$90 (\texttt{birth\_year\_safe = NULL}).
+  \item \textbf{Bonus 1 (Date shifting, \texttt{--date-shift}, $\Delta = 0$):} Shifts each patient's dates backward by deterministic $k_p \in [-365, -1]$ days across all four CSVs. Because $18 \equiv 2 \pmod{4}$, constant-day shifting crosses 4- vs.\ 5-leap-day boundaries (6,574 vs.\ 6,575\,d) on $\sim$25\% of pairs and flips Gregorian age 17$\leftrightarrow$18. Pre-computing exact age \emph{before} shifting guarantees exact cohort and funnel invariance (\texttt{verify-date-shift}, \texttt{AT-09}).
+  \item \textbf{Bonus 2 (Original feature: Step-Delta $<10$ Attrition Funnel):} Inspecting this cohort's funnel revealed Step~4 drops $215 \to 206$ (\textbf{9 patients}). Naive $k \ge 10$ gates publish both numbers and leak those 9 patients by subtraction. MedVeil tracks \texttt{last\_disclosed}, masks $1..9$ drops as \texttt{STEP\_DELTA\_BELOW\_THRESHOLD}, and resumes cleanly at Step~5 ($215 \to 66$, $-149$).
+  \item \textbf{Query API and 5-layer multi-query defense:} Strict Pydantic v2 models (\texttt{extra="forbid"}), bound \texttt{?} SQL, zero row-level or raw SQL endpoints. Against differencing attacks (e.g., $\text{count}(T2DM) - \text{count}(T2DM \land \text{age} \ne 42)$), production layers five defenses aligned with HIPAA Safe Harbor concepts (not Expert Determination) and India's DPDP Act 2023/Rules 2025: (1)~\emph{implemented:} byte-identical HTTP 403 for $k=0..9$, complementary secondary suppression (e.g., \texttt{ethnicity} hides both strata), \texttt{HAVING count(DISTINCT patient\_id) >= 10} catalogs, and Step-Delta masking; (2)~fixed bins and rounding; (3)~Discrete Laplace DP noise with cumulative $\varepsilon$-budget; (4)~async query-overlap IDS (per Kenthapadi, Mishra \& Nissim 2005, synchronous data-dependent refusals leak membership bits); (5)~RBAC, \texttt{X-Forwarded-For} rate limits (429, implemented), and immutable SHA-256 query audit logs (in-memory today).
+\end{itemize}
+
+% 3. VERIFICATION, LIMITS & WHAT WAS LEFT OUT
+\secHeading{3.\ Verification, Limits, and What Was Left Out}
+\textbf{Verification.} \texttt{medveil adversarial} passes \textbf{12/12} isolated attacks: missing file (\texttt{AT-01}), missing \texttt{UNITS} \& Latin-1 \texttt{0xE9} (\texttt{AT-02}), mid-file header repeat \& ragged CSV (\texttt{AT-03}), \texttt{48\,mmol/mol}$\to$6.54\% vs.\ \texttt{kg} \& $-5\%$ (\texttt{AT-04}), six bad/chronology dates (\texttt{AT-05}), orphan \texttt{P-GHOST-999} hashed only (\texttt{AT-06}), RxCUI \texttt{860974} drift (\texttt{AT-07}), canary PII binary DB scan (\texttt{AT-08}), leap-year shift flip (\texttt{AT-09}), SQLi \& forbidden fields (\texttt{AT-10}), uniform 403, strata \& rare catalog (\texttt{AT-11}), and Step-Delta funnel (\texttt{AT-12}). Also verified by 4 Hypothesis property tests, a clean non-dev \texttt{pip install .} venv, GitHub Actions CI, and an interactive Web Console (\texttt{/}) + OpenAPI (\texttt{/docs}).
+
+\textbf{Limits and what was left out.} (1)~DP noise is off by default so auditors can reproduce exact 66/658 counts; (2)~single-node DuckDB with in-memory API rate/audit state omits Postgres/Redis/Kafka/FHIR servers unnecessary for batch cohorts; (3)~Safe-Harbor-aligned controls only (no formal HIPAA Expert Determination claim); (4)~offline drug/unit registries fall back to deterministic cleaning on unseen brand-only packs; (5)~raw Coherent CSVs and derived \texttt{.duckdb} files are excluded from git and Render's 240-patient synthetic sandbox (\texttt{render.yaml}).
+
+% 4. AI USAGE LOG
+\secHeading{4.\ AI Usage Log {\normalfont\scriptsize\textcolor{muted}{(selected catches; full dated 11-entry log in \texttt{docs/AI\_LOG.md})}}}
+\vspace{1.5pt}
+{\fontsize{7.2}{8.7}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.42\textwidth} >{\raggedright\arraybackslash}p{0.355\textwidth} @{}}
+\toprule
+\textbf{Area / Used AI For} & \textbf{What AI Got Wrong or Missed} & \textbf{Changed or Rejected After Check} \\
+\midrule
+Reference guide review (audit vs.\ brief \& zip) &
+Leaked \texttt{"complement": 4} in HTTP 403 JSON; omitted drug/unit norm; assumed \texttt{encounters.csv}; returned raw rows; suppressed 1..10 not 0..9. &
+Rejected all 7 flaws; retained only Stage~0 contract, \texttt{HEADER\_REPEAT}, \textit{k}-ladder, and dual-impl check. \\[1.8pt]
+Date shifting \& clinical QC (math \& lab bounds) &
+Assumed constant $k_p$ keeps age $\ge$18; proposed $[3.5,20]\%$ HbA1c filter (drops 6,666 synthetic rows); missed \texttt{10834-0} scale mismatch. &
+Pre-computed exact age pre-shift ($18 \equiv 2 \bmod 4$); kept $[0,100]\%$ bounds with Issue \#1693 \& Globulin warnings. \\[1.8pt]
+DuckDB SQL \& row conservation &
+\texttt{date\_diff('year')} counts year crossings (20 vs.\ 19); \texttt{reject\_errors} keeps raw PII and emits one row per extra ragged column. &
+Added completed-birthday macro; stored \texttt{sha256(csv\_line)} only; deduplicated \texttt{reject\_errors} by \texttt{line}. \\[1.8pt]
+Performance \& binary PII gate ($>60$\,s cold) &
+Python \texttt{executemany}/\texttt{unnest} crawled on 224k encounters; binary scan checked 1,500 tokens/chunk; ART PKs slowed 1.48M obs inserts. &
+Pure SQL RFC-2104 HMAC macros (0.64\,s), \texttt{DISTINCT} regex scans, and priority canaries brought cold run to \textbf{15.5\,s}. \\[1.8pt]
+Packaging, UI \& Render deploy audit &
+Unanchored \texttt{data/} hid JSON registries; linear bars hid Step~4; \texttt{httpx} sat in \texttt{[dev]}; proxy IP collapsed rate limits. &
+Anchored \texttt{/data/}; $\sqrt{\cdot}$-scaled hatched bar + 4$\times$3 grid; moved \texttt{httpx} to runtime deps; \texttt{X-Forwarded-For} + clean venv test. \\
+\bottomrule
+\end{tabular}
+}
+
+\vfill
+{\scriptsize\textcolor{muted}{Data: Coherent Data Set (MITRE, CC BY 4.0), synthetic only. Reproduce: \texttt{pip install . \&\& medveil run --data-dir <DIR> --out ./out \&\& medveil adversarial}.}}
+
+\end{document}

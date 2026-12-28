@@ -284,8 +284,8 @@ MedVeil/
 │   └── ci.yml                       # Lint, tests, adversarial matrix, determinism diff
 ├── docs/
 │   ├── images/architecture.svg      # System architecture diagram
-│   ├── MedVeil_Proposal_One_Pager.pdf # Strictly 1-page engineering RFC proposal
-│   ├── proposal_one_pager.html      # Print-ready HTML source for proposal PDF
+│   ├── MedVeil_Proposal_One_Pager.pdf # Strictly 1-page LaTeX technical proposal
+│   ├── proposal.tex                 # LaTeX source for the proposal PDF
 │   ├── PRD.md                       # Detailed product & engineering specification
 │   └── AI_LOG.md                    # Dated AI usage & catch log
 ├── src/medveil/
