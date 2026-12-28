@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MedVeil — One-Page Technical Proposal</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 6.5mm 8.5mm;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, Arial, sans-serif;
+      font-size: 6.7pt;
+      line-height: 1.23;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 100%;
+    }
+    /* Header Banner */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 4.5px;
+      border-bottom: 1.8px solid #0F766E;
+      margin-bottom: 5px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .logo-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 4.5px;
+      background: #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    h1 {
+      font-size: 14.5pt;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0;
+      line-height: 1.04;
+      color: #0F172A;
+    }
+    .subtitle {
+      font-size: 6.9pt;
+      color: #475569;
+      margin: 1.5px 0 0;
+      font-weight: 500;
+    }
+    .meta-right {
+      text-align: right;
+      font-size: 6.6pt;
+      color: #334155;
+      line-height: 1.28;
+      flex-shrink: 0;
+    }
+    .meta-right b { color: #0F172A; }
+    .meta-right a { color: #0F766E; text-decoration: none; font-weight: 600; }
+
+    /* Executive Answer Strip */
+    .exec-strip {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+    .stat {
+      border: 0.9px solid #CBD5E1;
+      border-radius: 4px;
+      padding: 3.5px 6px;
+      background: #F8FAFC;
+    }
+    .stat.hero {
+      border-color: #0F766E;
+      background: #F0FDFA;
+    }
+    .stat-k {
+      font-size: 5.7pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+    .stat.hero .stat-k { color: #0F766E; }
+    .stat-v {
+      font-size: 9.6pt;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.12;
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.5px;
+    }
+    .stat-s {
+      font-size: 5.8pt;
+      color: #475569;
+      margin-top: 0.5px;
+    }
+
+    /* Compact Inline Architecture Strip */
+    .arch-box {
+      border: 0.8px solid #E2E8F0;
+      border-radius: 4px;
+      padding: 3px 6px 2px;
+      background: #FFFFFF;
+      margin-bottom: 5px;
+    }
+    .arch-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Two-column editorial RFC grid */
+    .cols {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 8.5px;
+      align-items: start;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    section {
+      margin: 0;
+    }
+    h2 {
+      font-size: 7.2pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0F766E;
+      margin: 0 0 2.5px;
+      padding-bottom: 1.5px;
+      border-bottom: 0.9px solid #CCFBF1;
+    }
+    p {
+      margin: 0 0 2.4px;
+      color: #1E293B;
+    }
+    p:last-child { margin-bottom: 0; }
+    ul {
+      margin: 0;
+      padding-left: 10px;
+    }
+    li {
+      margin-bottom: 1.6px;
+      color: #1E293B;
+    }
+    li:last-child { margin-bottom: 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 6.0pt;
+      background: #F1F5F9;
+      padding: 0 2px;
+      border-radius: 2px;
+      color: #0F172A;
+    }
+
+    /* Compact Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 6.15pt;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    th {
+      text-align: left;
+      font-weight: 700;
+      color: #334155;
+      background: #F1F5F9;
+      border-bottom: 0.9px solid #CBD5E1;
+      padding: 2px 3.5px;
+    }
+    td {
+      border-bottom: 0.5px solid #E2E8F0;
+      padding: 1.7px 3.5px;
+      vertical-align: top;
+      color: #1E293B;
+      font-variant-numeric: tabular-nums;
+    }
+    tr.hi td {
+      background: #F0FDFA;
+      font-weight: 700;
+      color: #065F46;
+    }
+    tr.mask td {
+      background: #FFFBEB;
+      color: #92400E;
+      font-weight: 700;
+    }
+    .num { text-align: right; white-space: nowrap; }
+
+    /* Callout cards */
+    .callout {
+      border-left: 2.2px solid #D97706;
+      background: #FFFBEB;
+      padding: 3.2px 5.5px;
+      border-radius: 0 3.5px 3.5px 0;
+      margin-top: 2px;
+      font-size: 6.35pt;
+      line-height: 1.22;
+      color: #78350F;
+    }
+    .callout.teal {
+      border-left-color: #0F766E;
+      background: #F0FDFA;
+      color: #115E59;
+    }
+
+    /* Full-width bottom AI Log section */
+    .bottom-section {
+      margin-top: 5px;
+      padding-top: 4px;
+      border-top: 0.9px solid #CBD5E1;
+    }
+    .ai-table {
+      font-size: 6.05pt;
+      line-height: 1.19;
+    }
+    .ai-table th { padding: 2px 3.5px; }
+    .ai-table td { padding: 1.8px 3.5px; }
+    .footer-line {
+      margin-top: 4px;
+      padding-top: 2.5px;
+      border-top: 0.6px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 5.8pt;
+      color: #64748B;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <div class="brand-row">
+          <div class="logo-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5 4.5 5.8v5.6c0 4.8 3.2 8.5 7.5 10.1 4.3-1.6 7.5-5.3 7.5-10.1V5.8L12 2.5Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M7.5 12h2.4l1.4-2.8 1.9 5.4 1.5-2.6h2.2" stroke="#5EEAD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h1>MedVeil — Mini Clinical Data Platform</h1>
+        </div>
+        <div class="subtitle">Offline, deterministic, memory-isolated DuckDB pipeline &amp; non-bypassable <code>k ≥ 10</code> cohort platform</div>
+      </div>
+      <div class="meta-right">
+        <b>Dumroo Hackathon 2026 · Problem 3</b><br>
+        Vaibhav Pandey · MIT License<br>
+        <a href="https://github.com/xyron24/MedVeil">github.com/xyron24/MedVeil</a>
+      </div>
+    </div>
+
+    <!-- EXECUTIVE ANSWER STRIP -->
+    <div class="exec-strip">
+      <div class="stat hero">
+        <div class="stat-k">Research Question Answer</div>
+        <div class="stat-v">66 patients <span style="font-size:7.6pt;font-weight:600;color:#0F766E">(658 rows)</span></div>
+        <div class="stat-s">33 deceased, 33 living · Δ = 0 date-shifted</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">Cold Ingest</div>
+        <div class="stat-v">15.5s</div>
+        <div class="stat-s">341 MB · 1.89M → 1,889,713 kept</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">Zero-PII Binary Gate</div>
+        <div class="stat-v">0 leaks</div>
+        <div class="stat-s">9 tables · 59 cols · 104.1 MB raw DB</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">Integrity &amp; Check</div>
+        <div class="stat-v">100% PASS</div>
+        <div class="stat-s">0 orphans · 0 multi-unit · Py=SQL</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">Verification Suite</div>
+        <div class="stat-v">12/12 · 37/37</div>
+        <div class="stat-s">Adversarial matrix · pytest + Hypothesis</div>
+      </div>
+    </div>
+
+    <!-- COMPACT INLINE ARCHITECTURE DIAGRAM -->
+    <div class="arch-box">
+      <svg viewBox="0 0 860 54" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+          </marker>
+        </defs>
+        <rect x="2" y="5" width="122" height="44" rx="5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+        <text x="63" y="21" text-anchor="middle" font-size="7.4" font-weight="700" fill="#0F172A">4 Clinical CSVs</text>
+        <text x="63" y="33" text-anchor="middle" font-size="6.1" fill="#475569">Stage 0: UTF-8, BOM, SHA-256</text>
+        <text x="63" y="42.5" text-anchor="middle" font-size="5.9" fill="#B91C1C">Invalid → exit 2 (0 files)</text>
+
+        <line x1="124" y1="27" x2="140" y2="27" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+
+        <rect x="142" y="3" width="256" height="48" rx="5" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" stroke-dasharray="4 2.5"/>
+        <text x="270" y="15.5" text-anchor="middle" font-size="6.5" font-weight="800" fill="#92400E">:memory: DUCKDB — RAW PII NEVER TOUCHES DISK / WAL</text>
+        <text x="270" y="26.5" text-anchor="middle" font-size="6.0" fill="#334155">Bronze (all_varchar, store_rejects) · Literal ISO dates · k-ladder</text>
+        <text x="270" y="36" text-anchor="middle" font-size="5.9" fill="#334155">SQL HMAC-SHA256 · Pre-shift exact age (90+) · Shift k ∈ [−365, −1]</text>
+        <text x="270" y="45" text-anchor="middle" font-size="6.0" fill="#334155">3-tier drug parser · UCUM/LOINC units · Single-pass rule tagging</text>
+
+        <line x1="398" y1="27" x2="414" y2="27" stroke="#0F766E" stroke-width="1.2" marker-end="url(#arr)"/>
+
+        <rect x="416" y="5" width="140" height="44" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.1"/>
+        <text x="486" y="20.5" text-anchor="middle" font-size="7.3" font-weight="700" fill="#065F46">Silver (clinical.duckdb)</text>
+        <text x="486" y="32" text-anchor="middle" font-size="6.1" fill="#065F46">Atomic os.replace · Star schema</text>
+        <text x="486" y="42" text-anchor="middle" font-size="6.0" font-weight="700" fill="#047857">Stage 7 Binary Zero-PII Gate ✓</text>
+
+        <line x1="556" y1="27" x2="572" y2="27" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+
+        <rect x="574" y="5" width="140" height="44" rx="5" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.1"/>
+        <text x="644" y="20.5" text-anchor="middle" font-size="7.3" font-weight="700" fill="#312E81">DSL + PrivacyGate (k≥10)</text>
+        <text x="644" y="32" text-anchor="middle" font-size="6.1" fill="#334155">extra="forbid" · Bound ? SQL</text>
+        <text x="644" y="42" text-anchor="middle" font-size="6.0" fill="#4338CA">Uniform 403 · Step-Delta Guard</text>
+
+        <line x1="714" y1="27" x2="730" y2="27" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+
+        <rect x="732" y="5" width="126" height="44" rx="5" fill="#0F172A"/>
+        <text x="795" y="21" text-anchor="middle" font-size="7.3" font-weight="700" fill="#FFFFFF">CLI · FastAPI · Web UI</text>
+        <text x="795" y="33" text-anchor="middle" font-size="6.0" fill="#CBD5E1">9 CLI cmds · OpenAPI /docs</text>
+        <text x="795" y="42.5" text-anchor="middle" font-size="5.9" fill="#5EEAD4">Zero raw SQL / zero rows</text>
+      </svg>
+    </div>
+
+    <!-- MAIN 2-COLUMN BODY -->
+    <div class="cols">
+      <!-- LEFT COLUMN -->
+      <div class="col">
+        <section>
+          <h2>1. Design, Normalization &amp; Zero Silent Drops</h2>
+          <p><b>Memory-isolated ETL:</b> Pure DuckDB + thin Python avoids Postgres/Docker overhead while keeping raw PII strictly in RAM. Only de-identified star-schema tables (<code>dim_patient</code>, <code>fact_*</code>, <code>dim_*_norm</code>) and PII-free audits (<code>audit_rejections</code> storing only <code>sha256(csv_line)</code> fingerprints) reach disk via atomic <code>os.replace</code>. HMAC-SHA256 runs as pure vectorized SQL macros in <code>:memory:</code> (exact parity with Python stdlib <code>hmac.new</code>; ≥256-bit env key or ephemeral CSPRNG, never persisted).</p>
+          <p><b>Row conservation:</b> Hard post-ETL assertion checks <code>physical = csv_rejects + kept + pipe_rejects</code> across all 4 CSVs (<code>patients 3,539→3,539</code>; <code>conditions 35,874→35,874</code>; <code>medications 371,210→371,140</code> / <code>70 STOP_BEFORE_START</code>; <code>observations 1,480,409→1,479,160</code> / <code>1,249 EXACT_DUPLICATE</code>). Rejects deduplicate DuckDB's <code>reject_errors</code> by <code>line</code> so ragged CSV lines are never double-counted.</p>
+          <p><b>Normalization:</b> Literal ISO-8601 dates (no TZ shift) + exact completed-birthday macro (fixes DuckDB's <code>date_diff('year')</code> boundary bug). <b>Drugs:</b> 3-tier offline RxNorm/brand parser + salt/typo stripping (<code>rxnorm_dict: 71,994</code>, <code>rxnorm_parser: 299,216</code>; handles brand-only packs, parens, combos without breaking <code>MG/ML</code>; metformin cross-check: <code>28,065</code> by code = <code>28,065</code> by generic). <b>Labs:</b> Single canonical unit per numeric code (<code>0</code> conflicts); converts <code>33914-3</code> eGFR (<code>14,640</code>), <code>10834-0</code> Globulin <code>g/dL→g/L</code> (<code>10</code>), aliases <code>[iU]/L</code>, <code>K/uL</code>, <code>ng/dl</code>, and quarantines incompatible units.</p>
+        </section>
+
+        <section>
+          <h2>2. Clinical Judgement Calls &amp; Sensitivity</h2>
+          <ul>
+            <li><b>T2DM:</b> <code>SNOMED 44054006</code> (any date, 382 pts); text match misses 18 qualifying pts.</li>
+            <li><b>Post-metformin:</b> Strictly later calendar day (<code>&gt;</code>) than earliest <code>START</code> (all 17 same-day HbA1c rows share identical UTC timestamp with first metformin).</li>
+            <li><b>Deceased &amp; post-mortem:</b> Retain deceased pts (<code>33/66</code>) to avoid survivorship bias; allow <code>69453-9</code>, <code>QALY</code>/<code>DALY</code>/<code>QOLS</code> post-mortem; disclosed <code>+1d</code> UTC-midnight grace retains <code>141</code> emergency meds (<code>0</code> metformin); <code>&gt;+1d</code> quarantined.</li>
+            <li><b>Source anomalies disclosed (no silent drops, no dataset hacks):</b> <code>10834-0</code> Globulin rows labeled <code>g/L</code> have median <code>2.70</code> (g/dL scale) — flagged dynamically after dimensional <code>×10</code> conversion; <code>4,547</code> HbA1c rows <code>&lt; 3.0%</code> (Synthea Issue #1693) preserved within <code>[0, 100]%</code> bounds and disclosed in <code>manifest.json</code>.</li>
+          </ul>
+          <table>
+            <thead><tr><th>Alternative Interpretation</th><th class="num">Count</th><th class="num">Δ</th><th>Why Ref Differs</th></tr></thead>
+            <tbody>
+              <tr class="hi"><td>Reference (<code>&gt;</code> day, <code>&gt;5.7%</code>, pts)</td><td class="num">66</td><td class="num">+0</td><td>Canonical brief</td></tr>
+              <tr><td>Same-day allowed (<code>≥</code>) / <code>≥5.7%</code> / both</td><td class="num">70/68/72</td><td class="num">+4/+2/+6</td><td>Baseline / boundary</td></tr>
+              <tr><td>Latest HbA1c only / exclude deceased</td><td class="num">35 / 33</td><td class="num">−31/−33</td><td>Misses peak / survivor bias</td></tr>
+              <tr><td>Obs rows / text <code>"%type 2%"</code></td><td class="num">658 / 48</td><td class="num">+592/−18</td><td>Row error / label drift</td></tr>
+              <tr><td><code>metformin%</code> prefix / ADA <code>&gt;6.5%</code></td><td class="num">&lt;10</td><td class="num">—</td><td>Masked by PrivacyGate</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>3. Measured k-Anonymity Ladder (Why Geography Dropped)</h2>
+          <table>
+            <thead><tr><th>Quasi-Identifiers</th><th class="num">Groups</th><th class="num">&lt;10</th><th class="num">Single</th><th class="num">Min–Max</th></tr></thead>
+            <tbody>
+              <tr><td>ZIP + sex + 5y band (1,879 pts)</td><td class="num">1,351</td><td class="num">1,351</td><td class="num">1,040</td><td class="num">1–9</td></tr>
+              <tr><td>County + sex + 5y / 10y band</td><td class="num">414 / 235</td><td class="num">289 / 114</td><td class="num">49 / 17</td><td class="num">1–124</td></tr>
+              <tr class="hi"><td>Sex + 5y / 10y band (retained)</td><td class="num">38 / 20</td><td class="num">0 / 0</td><td class="num">0 / 0</td><td class="num">33–459</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:2px;font-size:7pt;color:#475569">All direct IDs, names, addresses, ZIP, city, county, and birth/death dates are dropped from Silver; <code>90+</code> ages are top-coded with <code>birth_year_safe = NULL</code>.</p>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+        <section>
+          <h2>4. Tie-Breaker Bonuses &amp; Feature Origin</h2>
+          <p><b>Date Shifting (<code>--date-shift</code>, <code>Δ = 0</code>):</b> Deterministic backward offset <code>k<sub>p</sub> ∈ [−365, −1]</code> days applied across all 4 files. <i>Catch:</i> because <code>18 ≡ 2 (mod 4)</code>, constant-day shifting crosses 4- vs 5-leap-day boundaries (<code>6,574</code> vs <code>6,575d</code>) on ~25% of pairs and flips Gregorian <code>calendar_age</code> between 17 and 18. MedVeil pre-computes exact completed-birthday <code>age_at_event_years</code> <i>before</i> shifting, guaranteeing exact funnel &amp; row invariance (<code>verify-date-shift</code> + <code>AT-09</code>).</p>
+          <div class="callout teal">
+            <b>Original Feature — Privacy-Safe Cohort Attrition Funnel (Step-Delta &lt; 10 Guard):</b> Born directly from inspecting this cohort's own funnel: Step 4 drops from <code>215 → 206</code> (<b>9 patients</b>). Naive <code>k ≥ 10</code> gates allow both numbers because both exceed 10 — leaking the 9 excluded patients by subtraction. MedVeil tracks <code>last_disclosed</code>, masks any step whose drop is <code>1..9</code> as <code>STEP_DELTA_BELOW_THRESHOLD</code>, and safely resumes when cumulative drop reaches ≥10.
+          </div>
+          <table style="margin-top:3px">
+            <thead><tr><th>Step</th><th>Cohort Criterion</th><th class="num">Disclosed</th><th class="num">Excluded</th></tr></thead>
+            <tbody>
+              <tr><td>0–2</td><td>All valid → T2DM → Metformin</td><td class="num">3,539 → 382 → 215</td><td class="num">−3,157 / −167</td></tr>
+              <tr><td>3</td><td>Exact age ≥ 18 at first metformin</td><td class="num">215</td><td class="num">−0</td></tr>
+              <tr class="mask"><td>4</td><td>≥1 HbA1c strictly later day</td><td class="num">MASKED (&lt;10)</td><td class="num">drop &lt; 10</td></tr>
+              <tr class="hi"><td>5</td><td>≥1 post-metformin HbA1c &gt; 5.7%</td><td class="num">66</td><td class="num">−149 (vs S3)</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>5. Multi-Query Re-Identification Defense (5 Layers)</h2>
+          <p>A single <code>k ≥ 10</code> gate cannot stop adaptive differencing queries (e.g., <code>count(T2DM) − count(T2DM ∧ age ≠ 42)</code>). Aligned with <b>HIPAA Safe Harbor</b> technical concepts (<i>not</i> claiming formal Expert Determination) and <b>India's DPDP Act 2023 &amp; Rules 2025</b>, production layers five defenses:</p>
+          <ul>
+            <li><b>L1 · Suppression &amp; Step-Delta Guard (Implemented):</b> Byte-identical HTTP <code>403</code> for every count <code>0..9</code>, primary + complementary secondary suppression (e.g., <code>ethnicity</code> hides both <code>hispanic</code> &amp; <code>nonhispanic</code>), safe catalogs (<code>HAVING count(DISTINCT patient_id) ≥ 10</code>), and funnel Step-Delta masking.</li>
+            <li><b>L2 · Fixed Bins &amp; Deterministic Rounding:</b> Restrict age/lab slicing to pre-approved coarse bins and rounded counts to block micro-range differencing (<code>HbA1c ∈ [6.31, 6.32]</code>).</li>
+            <li><b>L3 · Differential Privacy + ε-Budget:</b> Add Discrete Laplace noise to aggregate counts and deduct from a per-analyst cumulative <code>privacy_budget_remaining</code> ledger to bound composition loss mathematically.</li>
+            <li><b>L4 · Async Query-Overlap IDS:</b> Score overlapping predicate sets out-of-band for alerting rather than blocking synchronously — per <i>Kenthapadi, Mishra &amp; Nissim (2005)</i>, synchronous data-dependent refusals themselves leak a bit of membership info.</li>
+            <li><b>L5 · RBAC, Budgets &amp; Audit (Partial):</b> Per-IP sliding-window <code>429</code> limits (<code>X-Forwarded-For</code> proxy-safe) and SHA-256 query audit logs ship today; production adds authenticated RBAC tiers and immutable WORM log shipping.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>6. Bad-Input Tests, Limits &amp; What Was Left Out</h2>
+          <p><b>12/12 adversarial matrix (<code>medveil adversarial</code>):</b> missing file (<code>AT-01</code>), missing <code>UNITS</code> + Latin-1 byte <code>0xE9</code> (<code>AT-02</code>), mid-file header repeat + ragged CSV (<code>AT-03</code>), <code>48 mmol/mol→6.54%</code> vs <code>kg</code> &amp; <code>−5%</code> (<code>AT-04</code>), 6 bad/chronology dates (<code>AT-05</code>), orphan <code>P-GHOST-999</code> hashed only (<code>AT-06</code>), RxCUI <code>860974</code> drift (<code>AT-07</code>), canary PII binary DB scan (<code>AT-08</code>), leap-year shift flip (<code>AT-09</code>), SQLi + extra <code>zip</code>/<code>raw_sql</code> (<code>AT-10</code>), uniform <code>403</code> + strata + rare catalog (<code>AT-11</code>), Step-Delta funnel (<code>AT-12</code>). Plus 4 Hypothesis property tests &amp; cold second-folder run.</p>
+          <div class="callout">
+            <b>Deliberately left out &amp; limits:</b> (1) <b>DP noise off by default</b> so auditors can reproduce the exact <code>66 / 658</code> answer; (2) <b>Single-node DuckDB</b> (no Postgres/Redis/Kafka/FHIR server bloat; FastAPI rate/audit state is in-memory); (3) <b>No Expert Determination claim</b>; (4) <b>Offline terminology registries</b> fall back to deterministic cleaning on unseen brand-only packs; (5) <b>Raw Coherent CSVs excluded</b> from git and Render (live preview serves a 240-patient synthetic sandbox only).
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BOTTOM FULL-WIDTH AUTHENTIC AI LOG -->
+    <div class="bottom-section">
+      <h2>7. Authentic AI Engineering Log <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#64748B;font-size:6.9pt">(selected catches — full dated 11-entry log in <code>docs/AI_LOG.md</code>)</span></h2>
+      <table class="ai-table">
+        <thead>
+          <tr><th style="width:15%">Area</th><th style="width:23%">Used AI For</th><th style="width:33%">What AI Got Wrong / Missed</th><th style="width:29%">Changed / Rejected After Verification</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Reference Guide Review</b></td>
+            <td>Auditing an LLM-generated 55-page build guide vs Dumroo brief &amp; zip</td>
+            <td>Leaked <code>"complement": 4</code> inside its HTTP <code>403</code> JSON; omitted drug/unit norm; assumed <code>encounters.csv</code>; returned raw rows; suppressed <code>1..10</code> instead of <code>0..9</code>.</td>
+            <td>Rejected all 7 flaws; kept only verified ideas (Stage 0 contract, <code>HEADER_REPEAT</code>, <em>k</em>-ladder, dual-impl check).</td>
+          </tr>
+          <tr>
+            <td><b>Date-Shift Math &amp; QC</b></td>
+            <td>Designing backward date shifts &amp; HbA1c/Globulin bounds</td>
+            <td>Assumed constant <code>k<sub>p</sub></code> preserves age ≥18; proposed <code>[3.5, 20]%</code> HbA1c filter (would drop 6,666 synthetic rows); missed <code>10834-0</code> scale mismatch.</td>
+            <td>Pre-computed exact age pre-shift (handles <code>18 ≡ 2 mod 4</code>); kept <code>[0, 100]%</code> + Issue #1693 &amp; Globulin warnings.</td>
+          </tr>
+          <tr>
+            <td><b>DuckDB SQL &amp; Conservation</b></td>
+            <td>Drafting age macros &amp; CSV rejection logging</td>
+            <td><code>date_diff('year')</code> counts year crossings (20 vs 19); <code>reject_errors</code> stores raw PII &amp; emits 1 row per extra ragged column (double-counting drops).</td>
+            <td>Built completed-birthday macro; logged <code>sha256(csv_line)</code> only; deduplicated <code>reject_errors</code> by <code>line</code>.</td>
+          </tr>
+          <tr>
+            <td><b>Performance &amp; Binary Gate</b></td>
+            <td>Bulk HMAC mapping &amp; post-build leak scan (was &gt;60s)</td>
+            <td>Python <code>executemany</code>/<code>unnest</code> crawled on 224k encounters; binary scan looped 1,500 tokens/chunk; ART PK indexes slowed 1.48M obs inserts.</td>
+            <td>Pure SQL RFC-2104 HMAC macros (0.64s) + <code>SELECT DISTINCT</code> regexes + priority canary scan → <b>15.5s cold</b>.</td>
+          </tr>
+          <tr>
+            <td><b>Packaging, UI &amp; Deploy</b></td>
+            <td>Pre-commit audit, browser check &amp; Render Blueprint review</td>
+            <td>Unanchored <code>data/</code> hid JSON registries; linear funnel bars hid Step 4; <code>httpx</code> sat in <code>[dev]</code>; proxy IP collapsed rate limits.</td>
+            <td>Anchored <code>/data/</code>; <code>√</code>-scale hatched bar + 4×3 grid; moved <code>httpx</code> to runtime deps; <code>X-Forwarded-For</code> + clean venv test.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="footer-line">
+        <span>Data source: Coherent Data Set (MITRE, CC BY 4.0) — synthetic data only; raw CSVs &amp; derived <code>.duckdb</code> excluded from repo.</span>
+        <span>Reproduce: <code>pip install . &amp;&amp; medveil run --data-dir &lt;DIR&gt; --out ./out &amp;&amp; medveil adversarial</code></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
