@@ -1,222 +1,323 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 620" width="1240" height="620" role="img" aria-label="MedVeil Memory-Isolated Clinical Data Platform Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 680" width="1360" height="680" role="img" aria-label="MedVeil Clinical Platform Architecture Diagram">
   <defs>
     <style>
-      .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
-      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
-      .subtitle { font-size: 12.5px; font-weight: 500; fill: #475569; }
-      .zone-label { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
-      .card-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
-      .card-body { font-size: 11px; fill: #334155; }
-      .card-mono { font-size: 10.5px; fill: #1E293B; }
-      .badge { font-size: 10px; font-weight: 700; }
-      .edge-label { font-size: 10px; font-weight: 600; fill: #334155; }
+      .f { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .lbl { font-size: 11px; font-weight: 600; fill: #1F2937; text-anchor: middle; }
+      .lbl-sm { font-size: 10.5px; font-weight: 600; fill: #1F2937; text-anchor: middle; }
+      .layer-t { font-size: 11.5px; font-weight: 700; fill: #059669; }
+      .badge-t { font-size: 11px; font-weight: 700; fill: #FFFFFF; }
+      .vpc-t { font-size: 11px; font-weight: 700; fill: #7C3AED; }
     </style>
-    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#3B4998"/>
     </marker>
-    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
-    </marker>
-    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4F46E5"/>
-    </marker>
-    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
-    </marker>
-    <filter id="shadow" x="-4%" y="-6%" width="108%" height="114%">
-      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
-    </filter>
   </defs>
 
-  <!-- Crisp light card canvas so SVG stays sharp on both GitHub Light & Dark themes -->
-  <rect x="0" y="0" width="1240" height="620" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Outer gold frame -->
+  <rect x="0" y="0" width="1360" height="680" fill="#F6C519"/>
+  <!-- Inner warm cream canvas with crisp black border -->
+  <rect x="24" y="24" width="1312" height="632" fill="#FDF5E2" stroke="#111827" stroke-width="1.8"/>
 
-  <!-- Subtle top header bar -->
-  <rect x="0" y="0" width="1240" height="66" rx="14" fill="#F8FAFC"/>
-  <rect x="0" y="52" width="1240" height="14" fill="#F8FAFC"/>
-  <line x1="0" y1="66" x2="1240" y2="66" stroke="#E2E8F0" stroke-width="1.2"/>
+  <!-- Top-left dark platform badge -->
+  <rect x="24" y="24" width="212" height="28" fill="#111827"/>
+  <path d="M36 30.5 41.5 32.8v4c0 3.3-2.3 5.8-5.5 6.9-3.2-1.1-5.5-3.6-5.5-6.9v-4l5.5-2.3Z" fill="none" stroke="#F6C519" stroke-width="1.5" stroke-linejoin="round" transform="translate(8, 1)"/>
+  <text x="58" y="42" class="f badge-t">MedVeil Clinical Platform</text>
 
-  <!-- Header text -->
-  <rect x="28" y="18" width="10" height="30" rx="3" fill="#0F766E"/>
-  <text x="48" y="34" class="font title">MedVeil — Memory-Isolated Clinical Data Platform &amp; Privacy-Safe Query Architecture</text>
-  <text x="48" y="51" class="font subtitle">Pure DuckDB (:memory: Bronze → ATTACH Silver) · RFC-2104 HMAC-SHA256 · Zero Silent Drops · Non-Bypassable k ≥ 10 PrivacyGate</text>
+  <!-- ================= LEFT INGRESS AREA ================= -->
 
-  <!-- Legend pills top-right -->
-  <g transform="translate(948, 22)">
-    <rect x="0" y="0" width="84" height="22" rx="11" fill="#FEF2F2" stroke="#FCA5A5"/>
-    <text x="42" y="14.5" text-anchor="middle" class="font badge" fill="#B91C1C">PII Isolated</text>
-    <rect x="92" y="0" width="86" height="22" rx="11" fill="#ECFDF5" stroke="#6EE7B7"/>
-    <text x="135" y="14.5" text-anchor="middle" class="font badge" fill="#047857">Zero-PII Gate</text>
-    <rect x="186" y="0" width="80" height="22" rx="11" fill="#EEF2FF" stroke="#A5B4FC"/>
-    <text x="226" y="14.5" text-anchor="middle" class="font badge" fill="#4338CA">k ≥ 10 API</text>
+  <!-- User / Client line-art icon -->
+  <g transform="translate(56, 268)" fill="none" stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="18" cy="11" r="7.5"/>
+    <path d="M5 36c0-7.2 5.8-12.5 13-12.5s13 5.3 13 12.5"/>
+    <circle cx="34" cy="14" r="5.5"/>
+    <path d="M32 23.5c6 0 10.5 4.2 10.5 10"/>
   </g>
+  <text x="79" y="324" class="f lbl">Analyst / Client</text>
 
-  <!-- ================= COLUMN 1: INPUT & STAGE 0 ================= -->
-  <rect x="24" y="88" width="206" height="474" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
-  <text x="38" y="110" class="font zone-label" fill="#475569">1 · Input &amp; Contract</text>
+  <!-- 4 Clinical CSVs line-art icon -->
+  <g transform="translate(54, 384)" fill="none" stroke="#111827" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="4" width="34" height="40" rx="3" fill="#FFFFFF"/>
+    <path d="M13 15h20M13 22h20M13 29h14M13 36h18"/>
+    <rect x="14" y="0" width="30" height="8" rx="1.5" fill="#FDE68A"/>
+  </g>
+  <text x="79" y="446" class="f lbl">4 Clinical CSVs</text>
 
-  <!-- Card: 4 Clinical CSVs -->
-  <rect x="38" y="128" width="178" height="148" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" filter="url(#shadow)"/>
-  <rect x="38" y="128" width="178" height="28" rx="8" fill="#F1F5F9"/>
-  <rect x="38" y="148" width="178" height="8" fill="#F1F5F9"/>
-  <text x="50" y="147" class="font card-title">4 Clinical CSVs</text>
-  <text x="50" y="175" class="mono card-mono">• patients.csv</text>
-  <text x="50" y="195" class="mono card-mono">• conditions.csv</text>
-  <text x="50" y="215" class="mono card-mono">• medications.csv</text>
-  <text x="50" y="235" class="mono card-mono">• observations.csv</text>
-  <text x="50" y="259" class="font card-body" fill="#64748B">Any folder, same layout</text>
+  <!-- Arrows from left actors to vertical stack -->
+  <line x1="115" y1="294" x2="176" y2="294" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M115 406 H148 V204 H176" fill="none" stroke="#3B4998" stroke-width="1.5" marker-end="url(#arr)"/>
 
-  <!-- Down arrow -->
-  <line x1="127" y1="276" x2="127" y2="306" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <!-- 3-tile vertical ingress stack -->
+  <!-- Tile 1: Stage 0 Contract (purple) -->
+  <rect x="182" y="176" width="54" height="54" rx="2" fill="#8B5CF6"/>
+  <g transform="translate(193, 187)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 3h13l6 6v19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+    <path d="M21 3v6h6M10 17l3.5 3.5L21 13"/>
+  </g>
+  <text x="209" y="246" class="f lbl-sm">Stage 0</text>
+  <text x="209" y="259" class="f lbl-sm">Contract</text>
 
-  <!-- Card: Stage 0 Contract -->
-  <rect x="38" y="310" width="178" height="172" rx="8" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.4" filter="url(#shadow)"/>
-  <rect x="38" y="310" width="178" height="28" rx="8" fill="#E0F2FE"/>
-  <rect x="38" y="330" width="178" height="8" fill="#E0F2FE"/>
-  <text x="50" y="329" class="font card-title" fill="#0369A1">Stage 0 · Contract</text>
-  <text x="50" y="357" class="font card-body">• Case-insensitive files</text>
-  <text x="50" y="376" class="font card-body">• Strict UTF-8 / BOM check</text>
-  <text x="50" y="395" class="font card-body">• Streaming SHA-256 digest</text>
-  <text x="50" y="414" class="font card-body">• Required columns (CRLF)</text>
-  <text x="50" y="433" class="font card-body">• Header-only 0-row safe</text>
-  <rect x="50" y="446" width="154" height="24" rx="5" fill="#FEF2F2" stroke="#FECACA"/>
-  <text x="127" y="462" text-anchor="middle" class="mono card-mono" fill="#B91C1C">Fail → exit 2 (0 files)</text>
+  <!-- Tile 2: Pydantic v2 Gate (crimson) -->
+  <rect x="182" y="276" width="54" height="54" rx="2" fill="#DC2626"/>
+  <g transform="translate(193, 287)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 3 5 7.2v7.3c0 6.8 4.6 11.7 11 13.7 6.4-2 11-6.9 11-13.7V7.2L16 3Z"/>
+    <path d="M11 15.5h10M16 10.5v10"/>
+  </g>
+  <text x="209" y="346" class="f lbl-sm">Pydantic v2</text>
+  <text x="209" y="359" class="f lbl-sm">DSL Gate</text>
 
-  <!-- Optional key pill -->
-  <rect x="38" y="502" width="178" height="44" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
-  <text x="127" y="520" text-anchor="middle" class="font badge" fill="#92400E">HMAC Key Resolution</text>
-  <text x="127" y="536" text-anchor="middle" class="mono" font-size="9.8" fill="#78350F">env ≥256b | ephemeral CSPRNG</text>
+  <!-- Tile 3: Web Console & CLI (violet) -->
+  <rect x="182" y="378" width="54" height="54" rx="2" fill="#7C3AED"/>
+  <g transform="translate(193, 389)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="5" width="28" height="20" rx="2"/>
+    <path d="M7 12l4 3-4 3M14 18h6M10 28h12"/>
+  </g>
+  <text x="209" y="448" class="f lbl-sm">Web Console</text>
+  <text x="209" y="461" class="f lbl-sm">&amp; Typer CLI</text>
 
-  <!-- ================= COLUMN 2: :MEMORY: ISOLATED ZONE ================= -->
-  <rect x="258" y="88" width="320" height="474" rx="10" fill="#FFFBFB" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="7 4"/>
-  <rect x="272" y="77" width="248" height="21" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1"/>
-  <text x="396" y="91" text-anchor="middle" class="font zone-label" font-size="9.6" fill="#B91C1C">2 · :memory: DuckDB · RAW PII NEVER ON DISK</text>
+  <!-- Connector to FastAPI Router -->
+  <line x1="236" y1="303" x2="274" y2="303" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M236 203 H255 V303" fill="none" stroke="#3B4998" stroke-width="1.4"/>
+  <path d="M236 405 H255 V303" fill="none" stroke="#3B4998" stroke-width="1.4"/>
 
-  <!-- Card: Stage 1-2 -->
-  <rect x="274" y="114" width="288" height="122" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3" filter="url(#shadow)"/>
-  <rect x="274" y="114" width="288" height="27" rx="8" fill="#FEF3C7"/>
-  <rect x="274" y="133" width="288" height="8" fill="#FEF3C7"/>
-  <text x="286" y="132" class="font card-title" fill="#92400E">Stage 1–2 · Bronze Load &amp; Blanks</text>
-  <text x="286" y="159" class="mono card-mono">read_csv(all_varchar=true, store_rejects)</text>
-  <text x="286" y="178" class="font card-body">• Literal ISO-8601 dates (zero TZ conversion)</text>
-  <text x="286" y="196" class="font card-body">• Explicit blank/sentinel ("null") normalization</text>
-  <text x="286" y="214" class="font card-body">• In-memory k-anonymity ladder &amp; PII canaries</text>
-  <text x="286" y="229" class="font card-body" fill="#64748B">• Deduplicates reject_errors by line number</text>
+  <!-- FastAPI Router (purple outline gateway) -->
+  <g transform="translate(279, 276)">
+    <circle cx="27" cy="27" r="24" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2.2"/>
+    <path d="M18 37V22a9 9 0 0 1 18 0v15M23 37V24a4 4 0 0 1 8 0v13M14 37h26" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <text x="306" y="346" class="f lbl-sm">FastAPI</text>
+  <text x="306" y="359" class="f lbl-sm">Router</text>
 
-  <line x1="418" y1="236" x2="418" y2="254" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <line x1="333" y1="303" x2="365" y2="303" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
 
-  <!-- Card: Stage 3 -->
-  <rect x="274" y="258" width="288" height="136" rx="8" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.3" filter="url(#shadow)"/>
-  <rect x="274" y="258" width="288" height="27" rx="8" fill="#FEE2E2"/>
-  <rect x="274" y="277" width="288" height="8" fill="#FEE2E2"/>
-  <text x="286" y="276" class="font card-title" fill="#991B1B">Stage 3 · Privacy &amp; Normalization Lookups</text>
-  <text x="286" y="303" class="font card-body">• Pure SQL RFC-2104 <tspan class="mono" font-weight="600">HMAC-SHA256</tspan> macros</text>
-  <text x="296" y="320" class="mono card-mono">PAT-… · ENC-… · PAY-… (in-memory only)</text>
-  <text x="286" y="339" class="font card-body">• Opt-in shift <tspan class="mono">kₚ ∈ [-365, -1]d</tspan> (never 0)</text>
-  <text x="286" y="358" class="font card-body">• 3-tier offline RxNorm/brand drug parser</text>
-  <text x="286" y="377" class="font card-body">• UCUM/LOINC single-unit lab converter</text>
+  <!-- Rate & Budget (indigo tile) -->
+  <rect x="370" y="276" width="54" height="54" rx="2" fill="#7C3AED"/>
+  <g transform="translate(381, 287)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="16" cy="16" r="11"/>
+    <path d="M16 10v6l4.5 2.5"/>
+  </g>
+  <text x="397" y="346" class="f lbl-sm">Rate &amp;</text>
+  <text x="397" y="359" class="f lbl-sm">Audit Log</text>
 
-  <line x1="418" y1="394" x2="418" y2="412" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <line x1="424" y1="303" x2="454" y2="303" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
 
-  <!-- Card: Stage 4-5 -->
-  <rect x="274" y="416" width="288" height="130" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.3" filter="url(#shadow)"/>
-  <rect x="274" y="416" width="288" height="27" rx="8" fill="#CCFBF1"/>
-  <rect x="274" y="435" width="288" height="8" fill="#CCFBF1"/>
-  <text x="286" y="434" class="font card-title" fill="#115E59">Stage 4–5 · Tagged Staging &amp; Ages</text>
-  <text x="286" y="461" class="font card-body">• Single-pass rule tagging (zero silent drops)</text>
-  <text x="286" y="480" class="font card-body">• Exact pre-shift completed-birthday age</text>
-  <text x="286" y="499" class="font card-body">• HIPAA <tspan class="mono">90+</tspan> top-coding &amp; 5y/10y bands</text>
-  <text x="286" y="518" class="font card-body">• +1d death UTC grace; post-mortem codes</text>
-  <text x="286" y="536" class="font card-body" fill="#0F766E" font-weight="600">• Hard assertion: physical = csv + kept + rej</text>
+  <!-- PrivacyGate (magenta tile) -->
+  <rect x="459" y="276" width="54" height="54" rx="2" fill="#DB2777"/>
+  <g transform="translate(470, 287)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="14" width="20" height="13" rx="2"/>
+    <path d="M10 14v-3.5a6 6 0 0 1 12 0V14M16 19.5v3"/>
+  </g>
+  <text x="486" y="346" class="f lbl-sm">PrivacyGate</text>
+  <text x="486" y="359" class="f lbl-sm">(k &gt;= 10)</text>
 
-  <!-- Arrow Col 1 -> Col 2 -->
-  <line x1="216" y1="396" x2="270" y2="396" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
-  <text x="243" y="387" text-anchor="middle" class="font edge-label">validated</text>
+  <!-- Arrow entering Isolated Runtime Container -->
+  <line x1="513" y1="303" x2="546" y2="303" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
 
-  <!-- Arrow Col 2 -> Col 3 (ATTACH + Atomic Replace) -->
-  <line x1="562" y1="482" x2="626" y2="482" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-emerald)"/>
-  <text x="594" y="462" text-anchor="middle" class="font edge-label" fill="#047857">ATTACH</text>
-  <text x="594" y="474" text-anchor="middle" class="mono" font-size="9.2" fill="#047857">os.replace</text>
+  <!-- ================= PURPLE ISOLATED RUNTIME CONTAINER ================= -->
+  <rect x="550" y="96" width="760" height="528" fill="none" stroke="#A78BFA" stroke-width="1.4"/>
+  <!-- Small purple header icon badge -->
+  <rect x="550" y="76" width="18" height="18" rx="2" fill="#8B5CF6"/>
+  <path d="M554 85h10M559 80v10" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+  <text x="574" y="89" class="f vpc-t">Isolated Runtime (:memory: DuckDB -&gt; Silver Warehouse)</text>
 
-  <!-- ================= COLUMN 3: SILVER WAREHOUSE ================= -->
-  <rect x="628" y="88" width="250" height="474" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.3"/>
-  <text x="642" y="110" class="font zone-label" fill="#047857">3 · De-Identified Silver</text>
+  <!-- COL 1 TOP: Ingestion Layer -->
+  <rect x="566" y="114" width="166" height="150" fill="none" stroke="#10B981" stroke-width="1.4"/>
+  <text x="649" y="132" text-anchor="middle" class="f layer-t">Ingestion Layer</text>
 
-  <!-- Card: clinical.duckdb Star Schema -->
-  <rect x="642" y="128" width="222" height="206" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.3" filter="url(#shadow)"/>
-  <rect x="642" y="128" width="222" height="28" rx="8" fill="#D1FAE5"/>
-  <rect x="642" y="148" width="222" height="8" fill="#D1FAE5"/>
-  <text x="654" y="147" class="mono card-title" fill="#065F46">clinical.duckdb</text>
-  <text x="654" y="175" class="mono card-mono" font-weight="600">dim_patient</text>
-  <text x="664" y="191" class="font card-body" font-size="10" fill="#64748B">no name/SSN/ZIP/County/birth</text>
-  <text x="654" y="211" class="mono card-mono">fact_condition</text>
-  <text x="654" y="229" class="mono card-mono">fact_medication <tspan fill="#64748B">(ingredients[])</tspan></text>
-  <text x="654" y="247" class="mono card-mono">fact_observation <tspan fill="#64748B">(1 unit/code)</tspan></text>
-  <line x1="654" y1="259" x2="850" y2="259" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="654" y="277" class="mono card-mono">dim_medications_norm</text>
-  <text x="654" y="295" class="mono card-mono">dim_lab_units_norm</text>
-  <text x="654" y="319" class="font card-body" font-size="10" fill="#047857" font-weight="600">0 orphans · 0 multi-unit labs</text>
+  <rect x="584" y="150" width="54" height="54" rx="2" fill="#EA580C"/>
+  <g transform="translate(595, 161)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="6" width="20" height="20" rx="2"/>
+    <path d="M11 2v4M21 2v4M11 26v4M21 26v4M2 11h4M2 21h4M26 11h4M26 21h4"/>
+  </g>
+  <text x="611" y="220" class="f lbl-sm">Bronze</text>
+  <text x="611" y="233" class="f lbl-sm">:memory:</text>
 
-  <!-- Card: PII-Free Audit -->
-  <rect x="642" y="348" width="222" height="98" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2" filter="url(#shadow)"/>
-  <text x="654" y="368" class="font card-title" fill="#065F46">PII-Free Audit &amp; Manifest</text>
-  <text x="654" y="388" class="mono card-mono">audit_rejections <tspan fill="#64748B">(SHA-256 fp)</tspan></text>
-  <text x="654" y="406" class="mono card-mono">audit_transform_metrics</text>
-  <text x="654" y="424" class="mono card-mono">audit_pipeline_runs · manifest.json</text>
+  <rect x="660" y="150" width="54" height="54" rx="2" fill="#EA580C"/>
+  <g transform="translate(671, 161)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="9" width="24" height="14" rx="7" transform="rotate(-35 16 16)"/>
+    <path d="M11 11l10 10"/>
+  </g>
+  <text x="687" y="220" class="f lbl-sm">Drug &amp; Unit</text>
+  <text x="687" y="233" class="f lbl-sm">Normalizer</text>
 
-  <!-- Card: Stage 7 Binary Zero-PII Gate -->
-  <rect x="642" y="460" width="222" height="86" rx="8" fill="#064E3B" stroke="#047857" stroke-width="1.2" filter="url(#shadow)"/>
-  <text x="753" y="481" text-anchor="middle" class="font card-title" fill="#ECFDF5">Stage 7 · Zero-PII Gate</text>
-  <text x="753" y="499" text-anchor="middle" class="font" font-size="10.5" fill="#A7F3D0">Scans schemas, all tables, manifest</text>
-  <text x="753" y="514" text-anchor="middle" class="font" font-size="10.5" fill="#A7F3D0">&amp; raw .duckdb binary bytes (WAL)</text>
-  <text x="753" y="534" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#6EE7B7">RESULT: PASSED (0 hits)</text>
+  <!-- COL 1 BOTTOM: Silver Storage Layer (2x2) -->
+  <rect x="566" y="302" width="166" height="296" fill="none" stroke="#10B981" stroke-width="1.4"/>
+  <text x="649" y="320" text-anchor="middle" class="f layer-t">Silver Storage Layer</text>
 
-  <!-- Arrow Col 3 -> Col 4 (read-only) -->
-  <line x1="864" y1="230" x2="922" y2="230" stroke="#4F46E5" stroke-width="2.2" marker-end="url(#arrow-indigo)"/>
-  <text x="893" y="218" text-anchor="middle" class="font edge-label" fill="#4338CA">read-only</text>
+  <rect x="584" y="340" width="54" height="54" rx="2" fill="#7C3AED"/>
+  <g transform="translate(595, 351)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="16" cy="8" rx="10" ry="4"/>
+    <path d="M6 8v16c0 2.2 4.5 4 10 4s10-1.8 10-4V8M6 16c0 2.2 4.5 4 10 4s10-1.8 10-4"/>
+  </g>
+  <text x="611" y="410" class="f lbl-sm">dim_patient</text>
+  <text x="611" y="423" class="f lbl-sm">(no PII)</text>
 
-  <!-- ================= COLUMN 4: QUERY & DISCLOSURE CONTROL ================= -->
-  <rect x="910" y="88" width="306" height="474" rx="10" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.3"/>
-  <text x="924" y="110" class="font zone-label" fill="#3730A3">4 · Safe Query &amp; Disclosure Control</text>
+  <rect x="660" y="340" width="54" height="54" rx="2" fill="#DB2777"/>
+  <g transform="translate(671, 351)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="5" width="24" height="22" rx="2"/>
+    <path d="M4 12h24M4 19h24M12 12v15"/>
+  </g>
+  <text x="687" y="410" class="f lbl-sm">fact_tables</text>
+  <text x="687" y="423" class="f lbl-sm">(3 domains)</text>
 
-  <!-- Card: Strict DSL + DAG Compiler -->
-  <rect x="924" y="128" width="278" height="106" rx="8" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.3" filter="url(#shadow)"/>
-  <rect x="924" y="128" width="278" height="27" rx="8" fill="#E0E7FF"/>
-  <rect x="924" y="147" width="278" height="8" fill="#E0E7FF"/>
-  <text x="936" y="146" class="font card-title" fill="#312E81">Pydantic v2 DSL &amp; DAG Compiler</text>
-  <text x="936" y="173" class="font card-body">• <tspan class="mono">extra="forbid"</tspan> (blocks PII / raw_sql)</text>
-  <text x="936" y="191" class="font card-body">• Parameterized DuckDB SQL (? bindings)</text>
-  <text x="936" y="209" class="font card-body">• Temporal DAG sort · auto unit conversion</text>
-  <text x="936" y="226" class="font card-body" fill="#64748B">• Dual-impl verified vs pure-Python CSV</text>
+  <!-- Green bucket outline icon for clinical.duckdb -->
+  <g transform="translate(584, 466)">
+    <rect x="0" y="0" width="54" height="54" rx="2" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+    <path d="M13 18h28l-3.2 21c-.3 1.7-1.8 3-3.5 3H19.7c-1.7 0-3.2-1.3-3.5-3L13 18Z" fill="none" stroke="#16A34A" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="27" cy="18" rx="14" ry="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  </g>
+  <text x="611" y="538" class="f lbl-sm">clinical</text>
+  <text x="611" y="551" class="f lbl-sm">.duckdb</text>
 
-  <line x1="1063" y1="234" x2="1063" y2="254" stroke="#4F46E5" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <rect x="660" y="466" width="54" height="54" rx="2" fill="#7C3AED"/>
+  <g transform="translate(671, 477)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 4 4 26h24L16 4Z"/>
+    <path d="M16 12v7M16 23v.5"/>
+  </g>
+  <text x="687" y="538" class="f lbl-sm">audit_</text>
+  <text x="687" y="551" class="f lbl-sm">rejections</text>
 
-  <!-- Card: PrivacyGate -->
-  <rect x="924" y="258" width="278" height="132" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5" filter="url(#shadow)"/>
-  <rect x="924" y="258" width="278" height="27" rx="8" fill="#EDE9FE"/>
-  <rect x="924" y="277" width="278" height="8" fill="#EDE9FE"/>
-  <text x="936" y="276" class="font card-title" fill="#5B21B6">Non-Bypassable PrivacyGate (k ≥ 10)</text>
-  <text x="936" y="303" class="font card-body">• Uniform byte-identical <tspan class="mono" font-weight="600">403</tspan> for k = 0..9</text>
-  <text x="936" y="322" class="font card-body">• Primary + complementary suppression</text>
-  <text x="936" y="341" class="font card-body">• Safe catalogs: <tspan class="mono">HAVING count(DISTINCT) ≥ 10</tspan></text>
-  <text x="936" y="360" class="font card-body" fill="#5B21B6" font-weight="600">• Step-Delta &lt; 10 Attrition Funnel Guard</text>
-  <text x="946" y="376" class="font card-body" font-size="10" fill="#64748B">masks 215 → 206 (−9), recovers 215 → 66</text>
+  <!-- COL 2 TOP: Query & Cohort Layer -->
+  <rect x="760" y="114" width="166" height="150" fill="none" stroke="#10B981" stroke-width="1.4"/>
+  <text x="843" y="132" text-anchor="middle" class="f layer-t">Query &amp; Cohort Layer</text>
 
-  <line x1="1063" y1="390" x2="1063" y2="410" stroke="#4F46E5" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <rect x="778" y="150" width="54" height="54" rx="2" fill="#EA580C"/>
+  <g transform="translate(789, 161)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="8" cy="8" r="3.5"/>
+    <circle cx="24" cy="8" r="3.5"/>
+    <circle cx="16" cy="24" r="3.5"/>
+    <path d="M11 9.5l3.5 11M21 9.5l-3.5 11M11.5 8h9"/>
+  </g>
+  <text x="805" y="220" class="f lbl-sm">DAG SQL</text>
+  <text x="805" y="233" class="f lbl-sm">Compiler</text>
 
-  <!-- Card: FastAPI -->
-  <rect x="924" y="414" width="278" height="68" rx="8" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.2" filter="url(#shadow)"/>
-  <text x="936" y="434" class="font card-title" fill="#312E81">Hardened FastAPI Server (/docs)</text>
-  <text x="936" y="452" class="mono card-mono" font-size="9.8">/cohort/count · /cohort/funnel · /catalog/*</text>
-  <text x="936" y="469" class="font card-body" font-size="10" fill="#64748B">Rate limit (429) · sanitized 422 · SHA-256 query log</text>
+  <rect x="854" y="150" width="54" height="54" rx="2" fill="#DB2777"/>
+  <g transform="translate(865, 161)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 6h24l-9 11v8l-6-3v-5L4 6Z"/>
+  </g>
+  <text x="881" y="220" class="f lbl-sm">Step-Delta</text>
+  <text x="881" y="233" class="f lbl-sm">Funnel</text>
 
-  <!-- Card: CLI -->
-  <rect x="924" y="492" width="278" height="54" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1.2" filter="url(#shadow)"/>
-  <text x="936" y="512" class="font card-title" fill="#F8FAFC" font-size="12">Typer CLI (medveil)</text>
-  <text x="936" y="531" class="mono" font-size="9.4" fill="#94A3B8">run · query · funnel · audit · divergence · adversarial</text>
+  <!-- COL 2 BOTTOM: Privacy & Crypto Layer -->
+  <rect x="760" y="346" width="166" height="252" fill="none" stroke="#10B981" stroke-width="1.4"/>
+  <text x="843" y="364" text-anchor="middle" class="f layer-t">Privacy &amp; Crypto Layer</text>
 
-  <!-- Footer strip -->
-  <text x="28" y="594" class="font" font-size="11" fill="#64748B">Offline · Zero raw SQL or row-level endpoints · Validated by 33 pytest/Hypothesis tests &amp; 12-scenario adversarial matrix (medveil adversarial)</text>
-  <text x="1212" y="594" text-anchor="end" class="mono" font-size="10.5" fill="#64748B">341 MB / 1.89M rows → 15.5s cold</text>
+  <rect x="778" y="408" width="54" height="54" rx="2" fill="#EA580C"/>
+  <g transform="translate(789, 419)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="16" r="6"/>
+    <path d="M17 16h11M24 16v4M28 16v3"/>
+  </g>
+  <text x="805" y="480" class="f lbl-sm">SQL HMAC</text>
+  <text x="805" y="493" class="f lbl-sm">SHA-256</text>
+
+  <rect x="854" y="408" width="54" height="54" rx="2" fill="#EA580C"/>
+  <g transform="translate(865, 419)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="7" width="24" height="20" rx="2"/>
+    <path d="M4 13h24M10 4v5M22 4v5M19 20h-8m0 0l3-3m-3 3l3 3"/>
+  </g>
+  <text x="881" y="480" class="f lbl-sm">Date Shifter</text>
+  <text x="881" y="493" class="f lbl-sm">[-365, -1]d</text>
+
+  <text x="843" y="544" class="f lbl-sm" fill="#475569">Pre-shift exact age</text>
+  <text x="843" y="559" class="f lbl-sm" fill="#475569">(90+ top-coded)</text>
+
+  <!-- COL 3 TOP: Monitoring & Audit -->
+  <rect x="954" y="114" width="166" height="176" fill="none" stroke="#10B981" stroke-width="1.4"/>
+  <text x="1037" y="132" text-anchor="middle" class="f layer-t">Monitoring &amp; Audit</text>
+
+  <rect x="972" y="156" width="54" height="54" rx="2" fill="#DB2777"/>
+  <g transform="translate(983, 167)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 22h6l3-9 5 14 4-9h6"/>
+    <circle cx="16" cy="16" r="12" stroke-opacity="0.45"/>
+  </g>
+  <text x="999" y="226" class="f lbl-sm">Row</text>
+  <text x="999" y="239" class="f lbl-sm">Conservation</text>
+
+  <rect x="1048" y="156" width="54" height="54" rx="2" fill="#7C3AED"/>
+  <g transform="translate(1059, 167)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 4h14l4 4v20H7V4Z"/>
+    <path d="M11 13h10M11 18h10M11 23h6"/>
+  </g>
+  <text x="1075" y="226" class="f lbl-sm">manifest</text>
+  <text x="1075" y="239" class="f lbl-sm">.json</text>
+
+  <!-- COL 3 BOTTOM: Security & Verification (2x2) -->
+  <rect x="954" y="324" width="166" height="274" fill="none" stroke="#10B981" stroke-width="1.4"/>
+  <text x="1037" y="342" text-anchor="middle" class="f layer-t">Security &amp; Verification</text>
+
+  <rect x="972" y="362" width="54" height="54" rx="2" fill="#DC2626"/>
+  <g transform="translate(983, 373)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="14" cy="14" r="8"/>
+    <path d="M20 20l7 7M11 14l2 2 4-4"/>
+  </g>
+  <text x="999" y="432" class="f lbl-sm">Zero-PII</text>
+  <text x="999" y="445" class="f lbl-sm">Binary Gate</text>
+
+  <rect x="1048" y="362" width="54" height="54" rx="2" fill="#DC2626"/>
+  <g transform="translate(1059, 373)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="16" cy="16" r="11"/>
+    <path d="M8.5 8.5l15 15"/>
+  </g>
+  <text x="1075" y="432" class="f lbl-sm">Uniform</text>
+  <text x="1075" y="445" class="f lbl-sm">HTTP 403</text>
+
+  <rect x="972" y="476" width="54" height="54" rx="2" fill="#DC2626"/>
+  <g transform="translate(983, 487)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="6" width="24" height="20" rx="2"/>
+    <path d="M9 13h14M9 18h9"/>
+  </g>
+  <text x="999" y="546" class="f lbl-sm">Safe</text>
+  <text x="999" y="559" class="f lbl-sm">Catalogs</text>
+
+  <rect x="1048" y="476" width="54" height="54" rx="2" fill="#DC2626"/>
+  <g transform="translate(1059, 487)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 4 5 8v8c0 6.4 4.5 11.2 11 13 6.5-1.8 11-6.6 11-13V8L16 4Z"/>
+    <path d="M11 16l3.5 3.5L22 12"/>
+  </g>
+  <text x="1075" y="546" class="f lbl-sm">12/12</text>
+  <text x="1075" y="559" class="f lbl-sm">Adversarial</text>
+
+  <!-- COL 4 FULL HEIGHT: Testing & CI/CD -->
+  <rect x="1148" y="114" width="144" height="484" fill="none" stroke="#10B981" stroke-width="1.4"/>
+  <text x="1220" y="132" text-anchor="middle" class="f layer-t">Testing &amp; CI/CD</text>
+
+  <rect x="1193" y="176" width="54" height="54" rx="2" fill="#C026D3"/>
+  <g transform="translate(1204, 187)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="8" r="3"/>
+    <circle cx="23" cy="8" r="3"/>
+    <circle cx="16" cy="24" r="3"/>
+    <path d="M9 11v4a5 5 0 0 0 5 5h4a5 5 0 0 0 5-5v-4M16 20v1"/>
+  </g>
+  <text x="1220" y="246" class="f lbl-sm">GitHub</text>
+  <text x="1220" y="259" class="f lbl-sm">Actions CI</text>
+
+  <rect x="1193" y="314" width="54" height="54" rx="2" fill="#C026D3"/>
+  <g transform="translate(1204, 325)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 10h18M7 22h18M20 5l5 5-5 5M12 17l-5 5 5 5"/>
+  </g>
+  <text x="1220" y="384" class="f lbl-sm">Determinism</text>
+  <text x="1220" y="397" class="f lbl-sm">Diff &amp; Tests</text>
+
+  <rect x="1193" y="452" width="54" height="54" rx="2" fill="#C026D3"/>
+  <g transform="translate(1204, 463)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 22a6 6 0 0 1-.5-12A8 8 0 0 1 23 11a5.5 5.5 0 0 1 1.5 11H8Z"/>
+    <path d="M16 15v10m-3-3 3 3 3-3"/>
+  </g>
+  <text x="1220" y="522" class="f lbl-sm">Render</text>
+  <text x="1220" y="535" class="f lbl-sm">Sandbox</text>
+
+  <!-- ================= ORTHOGONAL CONNECTORS INSIDE VPC ================= -->
+  <!-- Ingestion -> Query & Cohort -->
+  <line x1="732" y1="189" x2="757" y2="189" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
+  <!-- Ingestion -> Silver Storage -->
+  <line x1="649" y1="264" x2="649" y2="299" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
+  <!-- Query & Cohort -> Silver Storage (orthogonal elbow matching AWS diagram) -->
+  <path d="M843 264 V284 H684 V299" fill="none" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
+  <!-- Silver Storage -> Privacy & Crypto -->
+  <line x1="732" y1="454" x2="757" y2="454" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
+  <!-- Privacy & Crypto -> Security & Verification -->
+  <line x1="926" y1="454" x2="951" y2="454" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
+  <!-- Security & Verification -> Monitoring & Audit -->
+  <line x1="1037" y1="324" x2="1037" y2="293" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
+  <!-- Security & Verification -> Testing & CI/CD -->
+  <line x1="1120" y1="454" x2="1145" y2="454" stroke="#3B4998" stroke-width="1.6" marker-end="url(#arr)"/>
 </svg>
