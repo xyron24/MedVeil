@@ -331,10 +331,9 @@
       (a, t) => a + (t.csv_parse_rejects || 0) + (t.pipeline_rejects || 0),
       0,
     );
-    const modeDesc = isSandbox
-      ? '100%-synthetic sandbox loaded in memory · zero real patient data.'
-      : 'De-identified Silver warehouse served read-only from local DuckDB.';
-    $('hero-summary').textContent = `${modeDesc} ${fmt(totalPhysical)} physical records · k ≥ ${h.min_cohort_size || 10} PrivacyGate active.`;
+    $('hero-summary').textContent = isSandbox
+      ? '100%-synthetic 240-patient sandbox (live web preview only — raw Coherent CSVs are never uploaded; run locally on the Coherent folder for the canonical dataset results).'
+      : `De-identified Silver warehouse served read-only from local DuckDB. ${fmt(totalPhysical)} physical records · k ≥ ${h.min_cohort_size || 10} PrivacyGate active.`;
 
     // KPI 1: Reference Cohort
     $('kpi-cohort').textContent = fmt(ref.patient_count);

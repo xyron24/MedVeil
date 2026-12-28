@@ -94,8 +94,16 @@ def create_app(
                 }
             )
 
+    def _client_key(request: Request) -> str:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded.strip():
+            first_ip = forwarded.split(",", 1)[0].strip()
+            if first_ip:
+                return first_ip
+        return request.client.host if request.client else "unknown"
+
     def _check_rate_limit(request: Request) -> JSONResponse | None:
-        client = request.client.host if request.client else "unknown"
+        client = _client_key(request)
         now = time.monotonic()
         cutoff = now - rate_limit_window_s
         with rate_lock:
@@ -193,8 +201,13 @@ def create_app(
         }
 
     @app.get("/api/v1/audit/summary")
-    def audit_summary() -> dict:
-        return engine.audit_summary()
+    def audit_summary(request: Request):
+        limited = _check_rate_limit(request)
+        if limited is not None:
+            return limited
+        summary = engine.audit_summary()
+        _log_event(request.url.path, _hash_payload("audit_summary"), 200, False)
+        return summary
 
     @app.get("/api/v1/catalog/{domain}")
     def catalog(

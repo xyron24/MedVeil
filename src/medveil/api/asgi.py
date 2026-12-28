@@ -57,7 +57,7 @@ def build_asgi_app() -> FastAPI:
             return create_app(db_path=candidate, dataset_mode="warehouse")
 
     sandbox_db = build_sandbox_db()
-    return create_app(db_path=sandbox_db, dataset_mode="synthetic_sandbox")
+    return create_app(db_path=sandbox_db, rate_limit_max=600, dataset_mode="synthetic_sandbox")
 
 
 app = build_asgi_app()

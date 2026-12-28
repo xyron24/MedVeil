@@ -280,3 +280,21 @@ def test_asgi_synthetic_sandbox_cold_startup(monkeypatch, tmp_path: Path):
     assert r_fun.json()["steps"][4]["suppression_reason"] == "STEP_DELTA_BELOW_THRESHOLD"
     assert client.get("/").status_code == 200
 
+
+def test_forwarded_ip_rate_limit_isolation_and_audit_limit(make_folder, tmp_path: Path):
+    db = _build_api_test_db(make_folder, tmp_path)
+    client = TestClient(create_app(db, rate_limit_max=2, rate_limit_window_s=3600))
+
+    h_a = {"X-Forwarded-For": "203.0.113.10, 10.0.0.1"}
+    h_b = {"X-Forwarded-For": "203.0.113.20, 10.0.0.1"}
+
+    # Client A exhausts its 2-request budget via /api/v1/audit/summary
+    assert client.get("/api/v1/audit/summary", headers=h_a).status_code == 200
+    assert client.get("/api/v1/audit/summary", headers=h_a).status_code == 200
+    assert client.get("/api/v1/audit/summary", headers=h_a).status_code == 429
+
+    # Client B behind the same proxy still has its own independent 2-request bucket
+    assert client.get("/api/v1/audit/summary", headers=h_b).status_code == 200
+    assert client.get("/api/v1/audit/summary", headers=h_b).status_code == 200
+    assert client.get("/api/v1/audit/summary", headers=h_b).status_code == 429
+
