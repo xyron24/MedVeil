@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package with dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check src tests
+
+      - name: Run unit, query, API, property, and reusability tests
+        run: pytest -m "not slow" -q
+
+      - name: Run 12-scenario adversarial verification matrix
+        run: medveil adversarial
+
+      - name: Verify deterministic manifest output
+        env:
+          MEDVEIL_PSEUDO_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        run: |
+          medveil demo-data --out /tmp/mv_det/data --patients 60 --seed 42
+          medveil run --data-dir /tmp/mv_det/data --out /tmp/mv_det/run_a
+          medveil run --data-dir /tmp/mv_det/data --out /tmp/mv_det/run_b
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          def load_norm(p: str) -> dict:
+              d = json.loads(Path(p).read_text(encoding="utf-8"))
+              for k in ("run_id", "timestamp_utc", "durations_ms"):
+                  d.pop(k, None)
+              return d
+
+          a = load_norm("/tmp/mv_det/run_a/manifest.json")
+          b = load_norm("/tmp/mv_det/run_b/manifest.json")
+          assert a == b, "Manifests differed across deterministic runs!"
+          print("Determinism diff check: PASSED")
+          PY
